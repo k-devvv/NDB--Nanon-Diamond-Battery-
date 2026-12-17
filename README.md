@@ -1,1 +1,171 @@
-# NDB--Nanon-Diamond-Battery-
+# Nano diamond battery: a validated virtual lab
+
+A real-time virtual laboratory for **diamond betavoltaic ("nuclear diamond") batteries**: cells that turn the beta decay of nickel-63 or carbon-14 into electricity using a diamond diode.
+
+It started as a critique of NDB, Inc.'s "1,000-year nano diamond battery" claims and grew into an open simulator. The simulator is checked against published laboratory measurements, and its own limits are listed.
+
+> **Research simulation only.** This is not a working battery and not a product. The project is **not affiliated with NDB, Inc.** Real radioisotope work needs licensed facilities.
+
+![Diamond battery lab overview](media/lab-overview.png)
+
+| Live Monte Carlo of Ni-63 electrons | Tour of the 3D lab stations |
+|---|---|
+| ![Electron trajectories](media/monte-carlo-live.gif) | ![3D lab tour](media/lab-tour.gif) |
+
+🎥 **Walkthrough video:** [media/walkthrough.mp4](media/walkthrough.mp4) (95 s: source prep, EBIC sweep, I-V sweep, production batch, alpha spectrum, validation)
+
+---
+
+## Key findings
+
+| Question | Answer from the simulator |
+|---|---|
+| Can charge collection reach 97–99%? | **Yes.** A 6 µm intrinsic diamond membrane with a Pt Schottky contact collects **≈99%** of Ni-63 charge at maximum power. **≈90%** of small cells pass a 97% spec. |
+| Does that make a better battery? | **No.** That cell converts only **≈2.9%** of decay energy to electricity, because its voltage is ≈1.6 V. |
+| What about the best published diamond diode (NIMS p-n)? | It collects only **≈75%** of Ni-63 charge, and its total efficiency is **2.6–4%**. The exact figure depends on dark I-V data that has never been published. |
+| Total efficiency ceiling? | About **3–5%** for real designs. Each electron-hole pair costs ≈13 eV, and the cells give 1.6–4.3 V. |
+| Power density? | Tens of **nanowatts per cm²** for a 2 µm, 20%-enriched Ni-63 source. That is enough for ultra-low-power sensors, not phones or cars. |
+| What limits yield at large area? | Killer defects in the diamond. At 19 defects/cm², 1 mm² cells yield ≈73% and 1 cm² cells yield ≈0%. |
+
+---
+
+## What's inside
+
+**Three engines, all plain JavaScript (no dependencies):**
+
+- **`src/transport.js`: electron Monte Carlo.**
+  - Simulates every elastic collision (Browning's Mott-fitted cross-section) with Joy–Luo / ICRU-37 stopping power, through 1D multilayer stacks.
+  - Energy is conserved to ~1e-14.
+  - Runs about 20,000 electrons per second in a browser.
+- **`src/device.js`: diamond diode physics.**
+  - Built-in voltage from Fermi levels, with incomplete ionisation of the deep dopants (B 0.37 eV, P 0.57 eV).
+  - Collection through Donolato reciprocity: two-carrier Hecht trapping in the depletion region, and analytic diffusion with surface recombination elsewhere.
+  - Dark current from SRH recombination, thermionic emission and a fitted diode term.
+  - Series resistance with dopant freeze-out, and full temperature dependence.
+- **`src/sim.js`:** connects the source, contacts and converter geometry to the two engines.
+
+**The 3D lab (`web/`)** places real instruments at seven stations:
+
+| Station | Instruments modelled | What you can run |
+|---|---|---|
+| Glovebox | MBRAUN glovebox, Hidex 300 SL LSC | Isotope, thickness, enrichment → activity (mCi/cm²) |
+| MPCVD reactor | Seki SDS6K, Element Six substrates | Diode presets, doping, lifetime, barrier, temperature |
+| Probe station | Lake Shore CRX-VF, Keithley 4200A-SCS, Keysight B2987B | I-V sweeps with real offsets, noise and settling time |
+| SEM + EBIC | ZEISS GeminiSEM 450, Kleindiek EBIC | Beam-energy sweep 2–30 keV vs published data |
+| Alpha chain | ORTEC Am-241 source, Cremat CR-110, MCA | Pulse-height spectrum and Hecht bias scan |
+| Production | Wafer-level test | 500-cell batch with process scatter and defects, 100-year ageing |
+| Validation | n/a | Re-runs published experiments live |
+
+![KPIs for the membrane design](media/kpis-membrane.png)
+![I-V and EBIC results](media/iv-and-ebic.png)
+![Energy budget and batch yield](media/budget-and-batch.png)
+
+---
+
+## Validation
+
+Every row is labelled honestly:
+
+- **Fitted:** the row sets a parameter, as a lab would from EBIC or I-V data.
+- **Weak or consistency check:** the row can't really fail.
+- **Independent prediction:** the row was never tuned.
+
+**6 of 8 independent predictions land within 10%** of published measurements.
+
+| Reference | Quantity | Published | Simulated | Role |
+|---|---|---|---|---|
+| Joy database (carbon) | Backscatter, 20 keV | 5.7% | 5.5% | Independent |
+| Joy database (nickel) | Backscatter, 20 keV | 30% | 30% | Independent |
+| Neubert 1980 (carbon) | Backscatter, 20 / 50 keV | 6.4% / 5.5% | 5.5% / 5.1% | Independent (−15% / −8%) |
+| Delfaure 2016 (CEA PIM) | Short-circuit current | 7.12 µA | 7.24 µA | Independent |
+| Delfaure 2016 (CEA PIM) | Charge collection / fill factor | 98% / 0.80 | 98.8% / 0.83 | Independent |
+| Shimaoka 2024 (NIMS) | Low-temperature collapse | < 100 K | ≈ 125 K | Independent (miss) |
+| Shimaoka 2020 (NIMS p-n) | Collection at 5–20 keV, fill factor | (4 + 3 points) | within ±8% | Fitted |
+| Bormashov 2015 (TISNCM) | Power at 5 mCi/cm² Ni-63 | 3.0 nW/cm² | 3.07 nW/cm² | Not independent |
+
+![Validation table](media/validation-table.png)
+
+Reproduce the fits from the command line (Node 18+):
+
+```bash
+node validation/validate_transport.js --quick   # transport vs backscatter, ranges, Ni-63 emission
+node validation/refit.js                        # NIMS diode fit and Ni-63 prediction
+node validation/memb.js                         # membrane designs, collection and yield
+```
+
+---
+
+## What this simulator cannot decide
+
+1. **Which design wins.** The p-n diode and the membrane both sit near 3%. The tie-breaker is the diode's dark I-V curve, which no paper publishes.
+2. **Exact efficiency of a real cell.** Barrier height (±0.1 eV moves power by 10–15%), lifetimes, surface recombination, contact thickness and source activity must be measured.
+3. **Low-temperature behaviour.** Hopping conduction in heavily doped layers is missing, so the collapse comes about 25 K too warm.
+4. **Real lifespan.** Contact and packaging ageing, and C-14 → nitrogen transmutation, aren't modelled.
+5. **Real manufacturing yield.** Defect density and process scatter are assumptions.
+6. **Carbon-14 cells.** No published C-14 diamond cell has a full I-V curve to validate against.
+7. **Ni-63 source output vs thickness.** There is no measured reference; the only published value is another simulation.
+8. **Engine limits.** Geometry is 1D, with no energy-loss straggling or secondary electrons.
+9. **Anything non-technical.** Cost, licensing, isotope supply and the market are out of scope.
+
+---
+
+## Simulation vs physical lab
+
+The simulator and a real lab follow the same physics, so they converge through measurement. Total efficiency splits into three factors:
+
+| Factor | PIM membrane | NIMS p-n | Real-lab measurement that pins it |
+|---|---|---|---|
+| Share of decay energy reaching the diamond | 25.5% | 23.0% | Source assay and emission measurement |
+| Charge collection at maximum power | 99.3% | 73.9% | SEM-EBIC sweep, alpha CCE |
+| Energy delivered per pair (Voc·FF ÷ 13 eV) | 11.4% | 17.0% | Dark and isotope I-V |
+| **Total efficiency** | **2.89%** | **2.94%** | Isotope I-V ÷ decay power |
+
+A real cell can match these factors but not beat them under the same assumptions. Self-absorption, the 13 eV pair cost and the junction voltage limit are fixed by physics. The full comparison, effect by effect, along with the calibration loop and the results that would prove the model wrong, is in **[docs/SIMULATION_VS_PHYSICAL.md](docs/SIMULATION_VS_PHYSICAL.md)**.
+
+---
+
+## Project history
+
+- **v1 (`legacy/v1-lab.html`):** a first quick simulation built on straight-line electrons, a made-up surface-loss curve and a forced voltage. Kept for transparency; superseded.
+- **Round 1 critique:** every fudge factor was listed and replaced with physics. Subagents gathered 18 published benchmarks, 24 instrument specs, and a scattering Monte Carlo.
+- **Round 2 red-team audit:** found an inverted carrier direction in Schottky cells, a fill-factor fitting artefact, a "fully depleted" membrane that wasn't, and an overstated validation count. All fixed; see the flaws table in the app.
+
+---
+
+## Run it
+
+- **In a browser:** open `web/index.html`. It needs an internet connection to load three.js from a CDN; everything else is local.
+- **Local server (recommended):** `npx serve .` then visit `/web/`.
+- **GitHub Pages:** enable Pages on this repo and open `/web/`.
+
+## Repository layout
+
+```
+src/         transport.js · device.js · sim.js     (simulation engines)
+web/         index.html · app.js                    (3D virtual lab)
+data/        benchmarks.json · materials.json · lab.json   (sourced reference data)
+validation/  validate_transport.js · refit.js · memb.js    (reproducible fits)
+docs/        SIMULATION_VS_PHYSICAL.md                   (sim-to-real comparison)
+media/       screenshots, GIFs and walkthrough video
+legacy/      v1-lab.html (first version, superseded)
+```
+
+## Sources
+
+- Shimaoka et al. 2020, ultrahigh conversion efficiency of a diamond p-n betavoltaic (NIMS): <https://hal.science/hal-04094877v1/document>
+- Shimaoka et al. 2024, temperature dependence: <https://ui.adsabs.harvard.edu/abs/2024IEDL...45...96S/abstract>
+- Delfaure et al. 2016, single-crystal diamond PIM betavoltaic (CEA): <https://www.osti.gov/biblio/22590816>
+- Bormashov et al. 2015, Ni-63 Schottky microbattery (TISNCM): <https://onlinelibrary.wiley.com/doi/abs/10.1002/pssa.201532214>
+- Bormashov et al. 2018, 200-cell Ni-63 diamond battery: <https://www.sciencedirect.com/science/article/abs/pii/S0925963517307495>
+- Joy, *A Database of Electron–Solid Interactions*: <https://www.classe.cornell.edu/~critten/cesrta/ecloud/doc/DCJoy_database_04_02.doc>
+- Neubert & Rogaschewski 1980, backscatter coefficients: <https://www.ge.infn.it/geant4/temp/mincheol/neubert_1980.pdf>
+- NIST ESTAR stopping powers (KAERI mirror): <https://atom.kaeri.re.kr/cgi-bin/w3estar?m=6>
+- Belghachi et al. 2019, Ni-63 source model: <https://arxiv.org/abs/1903.09098>
+- Hirano et al. 2018, scCVD diamond µτ by alpha CCE: <https://onlinelibrary.wiley.com/doi/full/10.1002/pssa.201800333>
+- SEC litigation release 26323 on NDB, Inc. (2025): <https://pubt.io/view/D064540A7B2B643B0A1853B162DAD89A13D47AD5>
+
+Every number in `data/*.json` carries its own source URL and a confidence label.
+
+## Credits and licence
+
+Built with AI assistance (Claude), using subagents for the literature review, instrument research, the transport engine and red-team audits. Code is released under the [MIT License](LICENSE). Published data belongs to its authors and is cited, not redistributed.

@@ -1,0 +1,654 @@
+{
+  "meta": {
+    "title": "Diamond betavoltaic (Ni-63 / C-14 on single-crystal CVD diamond) fabrication and test lab: instrument, protocol and facility specification for simulation",
+    "compiled": "2026-12-17",
+    "conventions": {
+      "key_specs": "Each entry is {value, unit, note?, status}. status = 'sourced' (value read from the cited page), 'derived' (arithmetic on sourced values, formula given), or 'uncertain' (page garbled, value from a facility page rather than the maker, a different model in the same series, or not found; verify before relying on it).",
+      "pair_energy_diamond_eV": "13 eV per e-h pair, as used by Shimaoka et al. (NIMS record below); 3.6 eV for Si.",
+      "no_invented_specs": "Where a maker's page did not give a number, the field is omitted or marked uncertain/not_stated."
+    }
+  },
+  "instruments": [
+    {
+      "id": "smu_4200a_pa",
+      "role": "Main parameter analyzer for dark I-V, betavoltaic I-V under isotope, forward/reverse diode characterisation (sub-pA)",
+      "maker": "Keithley (Tektronix)",
+      "model": "4200A-SCS with 4200-SMU (medium power) + 4200-PA remote preamplifier (4210-SMU high-power optional)",
+      "key_specs": {
+        "current_ranges_with_PA": {"value": "1 pA, 10 pA, 100 pA, 1 nA, 10 nA, 100 nA ... 100 mA", "unit": "A", "status": "sourced"},
+        "range_1pA_measure_resolution": {"value": 100e-18, "unit": "A", "status": "sourced"},
+        "range_1pA_measure_accuracy": {"value": "±(1.000% + 10 fA)", "unit": "", "status": "sourced"},
+        "range_10pA_measure_resolution": {"value": 0.3e-15, "unit": "A", "status": "sourced"},
+        "range_10pA_measure_accuracy": {"value": "±(0.500% + 15 fA)", "unit": "", "status": "sourced"},
+        "range_100pA_measure_resolution": {"value": 1e-15, "unit": "A", "status": "sourced"},
+        "range_100pA_measure_accuracy": {"value": "±(0.100% + 30 fA)", "unit": "", "status": "sourced"},
+        "current_measure_noise": {"value": 0.2, "unit": "% of range, peak-to-peak (generic; no per-range figure published)", "status": "sourced"},
+        "voltage_ranges": {"value": "200 mV, 2 V, 20 V, 200 V (max 210 V; 200 V range needs interlock)", "unit": "V", "status": "sourced"},
+        "max_current_medium_power_SMU": {"value": 0.1, "unit": "A (2 W)", "status": "sourced"},
+        "max_current_4210_high_power_SMU": {"value": 1.0, "unit": "A (20 W)", "status": "sourced"},
+        "max_slew_rate": {"value": 0.2, "unit": "V/us", "status": "sourced"},
+        "hold_interval_time": {"value": "1 ms to 1000 s", "unit": "s", "status": "sourced"},
+        "max_sweep_points": {"value": 4096, "unit": "points", "status": "sourced"},
+        "warm_up_before_low_current_work": {"value": 60, "unit": "min (then run SMU auto-calibration)", "status": "sourced", "note": "Tek app note"},
+        "settling_time_constant": {"value": "tau = R_source x C_shunt; e.g. 1 TOhm x 10 pF = 10 s, 5 tau = 50 s to 1 %", "unit": "s", "status": "sourced", "note": "Tek app note"},
+        "min_source_resistance_1pA_to_100pA_ranges": {"value": "1 GOhm to 100 GOhm", "unit": "Ohm", "status": "sourced", "note": "Tek app note"},
+        "recommended_relative_humidity": {"value": "<50", "unit": "%RH", "status": "sourced", "note": "Tek app note"},
+        "triboelectric_cable_noise_worst_case": {"value": "tens of nA (non-low-noise cable under vibration)", "unit": "A", "status": "sourced", "note": "Tek app note; low-noise graphite triax reduces this"}
+      },
+      "url": "https://www.nanofab.utah.edu/wp-content/uploads/2022/12/4200-SCS-TechDataSht_RevM.pdf.pdf",
+      "url_secondary": "https://www.tek.com/en/documents/application-note/optimizing-low-current-measurements-4200a-scs-parameter-analyzer",
+      "how_used": "Triax/guarded sweeps of the diode in the dark and under the source; extracts leakage, ideality factor, series resistance, Isc, Voc, FF, Pmax.",
+      "what_it_limits": "Offset of 10-30 fA plus 0.1-1 % gain error and settling times of seconds to minutes on the 1-100 pA ranges set the floor for leakage and for Isc of small (<1 mm^2) mesas."
+    },
+    {
+      "id": "cvu_4210",
+      "role": "Capacitance-voltage profiling (doping, built-in voltage, depletion width)",
+      "maker": "Keithley (Tektronix)",
+      "model": "4210-CVU / 4215-CVU card in 4200A-SCS, with 4200A-CVIV multi-switch",
+      "key_specs": {
+        "frequency_range": {"value": "1 kHz - 10 MHz", "unit": "Hz", "status": "sourced"},
+        "ac_test_signal": {"value": "10-100 mV rms (4210); 10 mV-1 V rms (4215); 1 mV res; ±(10% + 1 mV)", "unit": "V rms", "status": "sourced"},
+        "dc_bias_internal": {"value": "±30 (60 V differential), 1 mV res, ±(0.5% + 5 mV), 10 mA max", "unit": "V", "status": "sourced"},
+        "dc_bias_with_SMU_bias_tee": {"value": "±210 (420 V differential)", "unit": "V", "status": "sourced"},
+        "capacitance_display_resolution": {"value": 1e-18, "unit": "F", "status": "sourced"},
+        "accuracy_1MHz_10pF": {"value": 0.19, "unit": "%", "status": "sourced"},
+        "accuracy_100kHz_1nF": {"value": 0.10, "unit": "%", "status": "sourced"},
+        "accuracy_1kHz_1nF": {"value": 0.82, "unit": "%", "status": "sourced"},
+        "accuracy_10MHz_1pF": {"value": 0.92, "unit": "%", "status": "sourced"},
+        "cviv_switch_channels": {"value": "4 channels, 210 V / 1 A, 8 triax outputs", "unit": "", "status": "sourced"}
+      },
+      "url": "https://transcat.com/media/pdf/Keithley-4200A-CVIV-datasheet.pdf",
+      "how_used": "C-V and 1/C^2-V at 10 kHz-1 MHz on mesa/Schottky diodes to get net doping vs depth and Vbi; switched from I-V via CVIV without re-probing.",
+      "what_it_limits": "Small diamond mesas give sub-pF to pF capacitance where accuracy degrades (~1 % at 1 pF/10 MHz) and stray/open-compensation error dominates; diamond's deep dopants (B ~0.37 eV, P ~0.6 eV) mean measured C depends on frequency and temperature (dopant freeze-out), so doping from C-V is frequency-dependent."
+    },
+    {
+      "id": "smu_6430",
+      "role": "Independent sub-femtoamp SMU for cross-check of dark leakage and Faraday-cup beam current",
+      "maker": "Keithley (Tektronix)",
+      "model": "6430 Sub-Femtoamp Remote SourceMeter",
+      "key_specs": {
+        "range_1pA_resolution": {"value": 50e-18, "unit": "A", "status": "sourced"},
+        "range_1pA_accuracy": {"value": "±(1.0% + 10 fA), 1 yr, 23 ±5 °C", "unit": "", "status": "sourced"},
+        "range_1pA_measure_noise_typical": {"value": 400e-18, "unit": "A peak-to-peak over 1 min", "status": "sourced"},
+        "range_1pA_source_noise": {"value": 5e-15, "unit": "A p-p (0.1-10 Hz)", "status": "sourced"},
+        "range_10pA_resolution": {"value": 500e-18, "unit": "A", "status": "sourced"},
+        "range_10pA_accuracy": {"value": "±(0.50% + 30 fA)", "unit": "", "status": "sourced"},
+        "voltage_range": {"value": "200 mV - 200 V (±10.5 mA at 210 V; ±105 mA at 21 V)", "unit": "V", "status": "sourced"},
+        "max_power": {"value": 2.2, "unit": "W", "status": "sourced"},
+        "max_reading_rate": {"value": 2080, "unit": "readings/s to memory at 0.01 NPLC", "status": "sourced"}
+      },
+      "url": "https://xdevs.com/doc/Keithley/6430/SPEC-6430_F_Oct_2011.pdf",
+      "how_used": "Second-instrument verification of fA-level dark current; reads Faraday-cup beam current for EBIC/e-beam betavoltaic normalisation.",
+      "what_it_limits": "~400 aA p-p noise sets the practical dark-current floor; 1 pA range limits dynamic range so Isc and leakage often need different ranges (range-change transients)."
+    },
+    {
+      "id": "electrometer_b2987",
+      "role": "Lowest-noise electrometer for leakage floor, high-resistance and long-term isotope Isc logging (battery operation removes line noise)",
+      "maker": "Keysight Technologies",
+      "model": "B2987B (B2985B without battery) femto/picoammeter + electrometer",
+      "key_specs": {
+        "current_ranges": {"value": "2 pA to 20 mA", "unit": "A", "status": "sourced"},
+        "min_resolution": {"value": 0.01e-15, "unit": "A", "status": "sourced"},
+        "range_2pA_accuracy": {"value": "±(1% + 3 fA)", "unit": "", "status": "uncertain", "note": "From B2980A-series datasheet; B-series assumed equal, verify"},
+        "range_2pA_noise_rms": {"value": 140e-18, "unit": "A rms (10 s, open cap, no cable)", "status": "uncertain", "note": "B2980A-series datasheet"},
+        "range_2pA_settling_time": {"value": 16, "unit": "s", "status": "uncertain", "note": "B2980A-series datasheet"},
+        "range_20pA_accuracy": {"value": "±(0.5% + 3 fA)", "unit": "", "status": "uncertain"},
+        "range_20pA_settling_time": {"value": 1.4, "unit": "s", "status": "uncertain"},
+        "burden_voltage_lowest_range": {"value": 20e-6, "unit": "V", "status": "sourced"},
+        "voltage_source": {"value": "±1000 V, 35 mV res, ±(0.05% + 100 mV), ±1 mA", "unit": "V", "status": "uncertain", "note": "B2980A-series datasheet; B2987/B2985 only"},
+        "max_sampling": {"value": 20000, "unit": "readings/s (min aperture 10 us)", "status": "sourced"},
+        "battery_runtime": {"value": 5, "unit": "h typical (95 Wh Li-ion)", "status": "uncertain", "note": "B2987A figure"}
+      },
+      "url": "https://www.keysight.com/jp/ja/assets/3120-1574/data-sheets/B2980B-Series-Femto-Picoammeter-and-Electrometer-High-Resistance-Meter.pdf",
+      "url_secondary": "https://xdevs.com/doc/HP_Agilent_Keysight/5991-4878EN%20English%20_%202014-09-01%20_%20PDF%201.42%20MB%20c20140825%20%5B16%5D.pdf",
+      "how_used": "Zero-bias Isc vs time under the sealed source (ageing runs), reverse leakage floor at high field, insulation checks of fixtures.",
+      "what_it_limits": "~0.14 fA rms noise and 3 fA offset are the lowest current floor in the lab; 16 s settling on the 2 pA range limits points per sweep."
+    },
+    {
+      "id": "probe_station_crx_vf",
+      "role": "Cryogenic vacuum probe station for temperature-dependent I-V, C-V and isotope tests in vacuum",
+      "maker": "Lake Shore Cryotronics",
+      "model": "CRX-VF cryogenic probe station",
+      "key_specs": {
+        "temperature_range": {"value": "10 K (at ±2.5 T) ... 11-400 K (±2 T) ... up to 420 K (±1 T)", "unit": "K", "status": "sourced"},
+        "temperature_stability": {"value": "±10 mK (10-420 K); ±50 mK below 10 K", "unit": "K", "status": "sourced"},
+        "vacuum_standard": {"value": "<1e-3 Torr in 90 min; <1e-5 Torr at base and max temperature", "unit": "Torr", "status": "sourced"},
+        "vacuum_with_PS_HV_CPX": {"value": 5e-7, "unit": "Torr at base temperature", "status": "sourced"},
+        "probe_arms": {"value": 6, "unit": "max", "status": "sourced"},
+        "probe_isolation": {"value": ">100 GOhm", "unit": "Ohm", "status": "sourced"},
+        "leakage_floor": {"value": "not_stated", "unit": "", "status": "uncertain", "note": "Lake Shore gives no fA leakage spec; unguarded worst case from isolation = V/100 GOhm = 10 pA per volt (derived); guarded triax required"},
+        "sample_size": {"value": 51, "unit": "mm diameter", "status": "sourced"},
+        "optical_viewport": {"value": "63.5 mm fused quartz, 54 mm view", "unit": "mm", "status": "sourced"},
+        "magnet": {"value": "±2.5 T vertical (not needed for betavoltaics)", "unit": "T", "status": "sourced"}
+      },
+      "url": "https://www.lakeshore.com/products/categories/specification/material-characterization-products/cryogenic-probe-stations/model-crx-vf-cryogenic-probe-station",
+      "how_used": "Holds the diamond die + source in vacuum; temperature sweeps 80-420 K of dark and illuminated I-V and C-V.",
+      "what_it_limits": "Fixture leakage/isolation (>100 GOhm unguarded) and thermal EMF/triboelectric pickup from probe arms set an fA-pA floor; 420 K max limits high-temperature testing (use Linkam stage above)."
+    },
+    {
+      "id": "hot_stage_linkam",
+      "role": "Temperature-controlled probe stage for high-temperature (to 600 °C) stability and ambient-gas tests",
+      "maker": "Linkam Scientific",
+      "model": "HFS600E-PB4 probe stage",
+      "key_specs": {
+        "temperature_range": {"value": "< -195 to 600", "unit": "°C (cooling option needed below ambient)", "status": "sourced"},
+        "heating_rate_max": {"value": 150, "unit": "°C/min", "status": "sourced"},
+        "temperature_stability": {"value": "<0.01", "unit": "°C", "status": "sourced"},
+        "sample_area": {"value": 22, "unit": "mm diameter", "status": "sourced"},
+        "probe_count": {"value": "4 (implied by PB4 name; not stated on spec page)", "unit": "", "status": "uncertain"},
+        "vacuum_capability": {"value": "not_stated (gas valves for atmosphere control)", "unit": "", "status": "uncertain"}
+      },
+      "url": "https://linkamscientific.squarespace.com/hfs600e-pb4-specifications",
+      "how_used": "Accelerated-ageing and high-T I-V (300-873 K) of bare diodes and encapsulated cells.",
+      "what_it_limits": "Probe/insulator leakage rises with temperature, so the high-T leakage floor is fixture-limited, not instrument-limited; no high vacuum means oxidation of contacts/H-termination above ~400 °C (general diamond knowledge, not from this page)."
+    },
+    {
+      "id": "sem_gemini450",
+      "role": "Field-emission SEM: e-beam betavoltaic emulation (Ni-63 mean-energy beam), EBIC line scans, cross-section imaging",
+      "maker": "Carl Zeiss Microscopy",
+      "model": "GeminiSEM 450 (with electrical feedthroughs, Faraday cup, beam blanker)",
+      "key_specs": {
+        "accelerating_voltage": {"value": "0.02-30 kV in 10 V steps", "unit": "kV", "status": "uncertain", "note": "From a university facility page, not the Zeiss datasheet"},
+        "probe_current": {"value": "3 pA - 40 nA", "unit": "A", "status": "uncertain", "note": "Facility page"},
+        "resolution": {"value": "1.1 nm @ 1 kV; 0.7 nm @ 15 kV", "unit": "nm", "status": "uncertain", "note": "Facility page"},
+        "ebic_feedthrough": {"value": "not stated on facility page; requires add-on (Kleindiek/Point Electronic) and triax/BNC feedthrough", "unit": "", "status": "uncertain"},
+        "beam_energy_to_emulate_Ni63_mean": {"value": 17.4, "unit": "keV", "status": "sourced", "note": "Shimaoka et al. used 17.4 kV (CASINO), ~2 um penetration in diamond, 3 % reflectance"}
+      },
+      "url": "https://www.liverpool.ac.uk/sem-srf/facilities/zeiss-gemini/",
+      "url_secondary": "https://mdr.nims.go.jp/filesets/6f4c9960-53c8-423e-8e0e-c911a22fd476.md",
+      "how_used": "Mono-energetic electron irradiation at known current (Faraday cup) to measure CCE and conversion efficiency without a radioisotope; EBIC maps/line scans on cleaved cross-sections.",
+      "what_it_limits": "A mono-energetic beam is not the Ni-63/C-14 continuous spectrum, so beam results overstate or misplace the depth of generation; beam-current drift and Faraday-cup accuracy (pA level) directly scale efficiency error; 3 pA minimum probe current still gives far higher local flux than an isotope (injection-level mismatch)."
+    },
+    {
+      "id": "ebic_amp_kleindiek",
+      "role": "EBIC/RCI current amplifier feeding the SEM video input",
+      "maker": "Kleindiek Nanotechnik",
+      "model": "EBIC analog characterisation system (EBIC/EBAC/RCI/EBIV/EBIRCH)",
+      "key_specs": {
+        "gain": {"value": "1e5 - 1e12", "unit": "V/A", "status": "sourced"},
+        "current_measurement_limit": {"value": 15e-15, "unit": "A", "status": "sourced"},
+        "leakage": {"value": "<50", "unit": "fA/V", "status": "sourced"},
+        "video_output": {"value": "1 V into 50 Ohm", "unit": "V", "status": "sourced"},
+        "bandwidth": {"value": "not_stated", "unit": "Hz", "status": "uncertain", "note": "Gain-bandwidth trade-off of a transimpedance amp means high gain = slow; set dwell time accordingly"},
+        "modes": {"value": "AC and DC, external voltage input (triax), offset, inversion", "unit": "", "status": "sourced"}
+      },
+      "url": "https://www.kleindiek.com/products/add-on-tools/ebic-analog",
+      "alternative": "Point Electronic GmbH EBIC amplifier (no public numeric spec page found)",
+      "how_used": "Converts junction current to SEM video for EBIC maps; line scans vs distance from junction for diffusion length and depletion width.",
+      "what_it_limits": "15 fA floor and unknown bandwidth at 1e10-1e12 V/A limit scan speed; leakage <50 fA/V matters only with applied bias."
+    },
+    {
+      "id": "mpcvd_seki_sds6k",
+      "role": "Homoepitaxial single-crystal diamond growth (intrinsic drift layer, B-doped p/p+, P-doped n layers)",
+      "maker": "Seki Diamond Systems (Cornes Technologies)",
+      "model": "SDS6K MPCVD",
+      "key_specs": {
+        "microwave_power": {"value": "6 (10 optional)", "unit": "kW", "status": "sourced"},
+        "microwave_frequency": {"value": 2.45, "unit": "GHz", "status": "sourced"},
+        "pressure_range": {"value": "10-220", "unit": "Torr", "status": "sourced", "note": "FZU facility page says 10-200 Torr"},
+        "substrate_holder": {"value": "50 mm (2 in) standard; 4 in uniform deposition with dedicated holder", "unit": "mm", "status": "sourced"},
+        "mass_flow_controllers": {"value": "3 standard (H2, CH4, O2); up to 6 with kit", "unit": "channels", "status": "sourced"},
+        "doping_gas_lines": {"value": "not standard; extra MFCs needed for B2H6/TMB (p) and PH3/TBP (n)", "unit": "", "status": "uncertain"},
+        "helium_leak_rate": {"value": 1e-9, "unit": "Torr L/s (<)", "status": "sourced"},
+        "pyrometer_range": {"value": "475-1475 (2-colour IR, optional)", "unit": "°C", "status": "sourced"},
+        "growth_rate": {"value": "not_stated by maker", "unit": "um/h", "status": "uncertain"}
+      },
+      "url": "https://cornestech.co.jp/wp-content/uploads/2025/07/SDS6K_catalogue.pdf",
+      "url_secondary": "https://www.fzu.cz/en/services/equipment-and-technologies/experimental-equipments/seki-diamond-systems-sds6k",
+      "how_used": "Grows the device stack on electronic-grade/HPHT substrates; layer thickness and doping set depletion width relative to the Ni-63 ~2 um / C-14 deeper energy-deposition depth.",
+      "what_it_limits": "Background nitrogen (leak rate, gas purity) and dopant memory set the lowest achievable compensation and hence depletion width and lifetime; pyrometer accuracy limits run-to-run doping reproducibility."
+    },
+    {
+      "id": "mpcvd_plassys_bjs150",
+      "role": "Dedicated n-type (phosphorus) diamond growth reactor (avoids cross-contamination with boron)",
+      "maker": "Plassys-Bestek",
+      "model": "BJS150 MPCVD (as configured at GEMaC, with MOCVD-type P precursor)",
+      "key_specs": {
+        "pressure_range": {"value": "10-300", "unit": "mbar", "status": "sourced", "note": "facility page"},
+        "substrate_temperature": {"value": "600-1100", "unit": "°C", "status": "sourced", "note": "facility page"},
+        "growth_rate": {"value": ">5", "unit": "um/h", "status": "sourced", "note": "facility page"},
+        "microwave_power_frequency": {"value": "not_stated on facility page", "unit": "", "status": "uncertain"}
+      },
+      "url": "https://www.gemac.uvsq.fr/diamond-plasma-cvd?toPdf=true",
+      "how_used": "n-layer (P) growth for p-n / p-i-n devices.",
+      "what_it_limits": "P incorporation efficiency and compensation set n-layer quality; a separate reactor is needed to keep B background low."
+    },
+    {
+      "id": "substrate_e6_elsc",
+      "role": "Single-crystal CVD diamond plates (electronic grade) for intrinsic-layer / Schottky devices and detector-quality reference",
+      "maker": "Element Six",
+      "model": "ELSC electronic-grade single crystal CVD diamond (First/Next Generation, thin plate)",
+      "key_specs": {
+        "substitutional_nitrogen_Ns0": {"value": "<5 (typ 0.1-1)", "unit": "ppb (EPR)", "status": "sourced"},
+        "boron": {"value": "<1", "unit": "ppb (SIMS)", "status": "sourced"},
+        "NV_concentration": {"value": "<0.03", "unit": "ppb", "status": "sourced"},
+        "lateral_size": {"value": "2x2, 4x4, 4.5x4.5 mm (1st gen); 5.5x5.5, 6x6, 6.5x6.5 mm (next gen); 4.3x4.3 mm thin plate", "unit": "mm", "status": "sourced"},
+        "thickness": {"value": "0.5 ± 0.05 mm standard; 0.05 ± 0.01 mm thin plate", "unit": "mm", "status": "sourced"},
+        "surface_roughness_Ra": {"value": "<5 (thin plate side 2 <8)", "unit": "nm over 1 mm^2", "status": "sourced"},
+        "orientation": {"value": "{100} ±3°, <110> edges", "unit": "", "status": "sourced"},
+        "charge_collection_distance": {"value": ">475 typ (500 um plate, 0.5 V/um)", "unit": "um", "status": "sourced"},
+        "charge_collection_efficiency": {"value": ">95 typ (500 um plate)", "unit": "%", "status": "sourced"},
+        "birefringence": {"value": "not specified for electronic grade; E6 handbook lists ~1e-4 (SC optical) and ~1e-5 (SC optical plus)", "unit": "dn", "status": "uncertain"},
+        "alt_supplier_Coherent_SCD_E_carrier_lifetime": {"value": 2000, "unit": "ns (approx.)", "status": "sourced", "note": "Coherent SCD-E datasheet; total impurities <10 ppb, Sa <0.5 nm"}
+      },
+      "url": "https://diamondabrasivesaustralia.com.au/docs/elsc-electronic-grade-datasheet.pdf",
+      "url_secondary": "https://e6cvd.com/media/wysiwyg/pdf/E6_CVD_Diamond_Handbook.pdf",
+      "url_tertiary": "https://www.coherent.com/content/dam/coherent/site/en/resources/datasheet/optics/single-crystal-diamod-electronic-grade.pdf",
+      "note": "Vertical p-n devices of Shimaoka et al. used HPHT Ib (111) substrates; vertical p-i-n needs a conductive p+ (B-doped HPHT) substrate. Intrinsic ELSC plates suit Schottky/m-i-p devices or a drift layer.",
+      "how_used": "Starting material; incoming inspection by Raman/PL, birefringence imaging and alpha CCE.",
+      "what_it_limits": "Dislocations/strain (birefringence not guaranteed) and residual N/B set leakage, lifetime and maximum CCE; small plate size (<=6.5 mm) caps device area and therefore total current per die."
+    },
+    {
+      "id": "source_ni63",
+      "role": "Beta source for real betavoltaic operation (planar electroplated/foil Ni-63 on Ni or diamond)",
+      "maker": "Feedstock: US DOE National Isotope Development Center (Ni-63 chloride); sealed/plated foils: Eckert & Ziegler or custom electroplating (no public per-area spec page found)",
+      "model": "Ni-63 electroplated foil, 1x1 cm class",
+      "key_specs": {
+        "half_life": {"value": 101.1, "unit": "y (±1.4, NIST SRM 4226d); NIDC sheet 101.2 y", "status": "sourced"},
+        "beta_max_energy": {"value": 67, "unit": "keV", "status": "sourced"},
+        "beta_mean_energy": {"value": 17, "unit": "keV (17.4 keV used by Shimaoka)", "status": "sourced"},
+        "feedstock_specific_activity": {"value": ">10", "unit": "Ci/g (>370 GBq/g), radionuclidic purity >99%", "status": "sourced"},
+        "feedstock_form": {"value": "NiCl2 in 0.1 M HCl or dried chloride", "unit": "", "status": "sourced"},
+        "areal_thickness_per_mCi": {"value": 0.0445, "unit": "um of Ni-63 per mCi/cm^2", "status": "sourced", "note": "NUAA source-thickness paper"},
+        "self_absorption_saturation_thickness": {"value": 6, "unit": "um (apparent 4pi activity saturates ~14.3 mCi/cm^2)", "status": "sourced"},
+        "example_foil_activity": {"value": 92.5, "unit": "MBq on 1 cm^2 (2.5 mCi/cm^2)", "status": "sourced", "note": "Korean Si betavoltaic paper"},
+        "max_emitted_flux_one_face_estimate": {"value": 2.6e8, "unit": "beta/s/cm^2", "status": "derived", "note": "0.5 x 14.3 mCi/cm^2 x 3.7e7 Bq/mCi; geometric half; ignores backscatter gain"},
+        "max_generated_current_density_estimate": {"value": 55e-9, "unit": "A/cm^2 in diamond at CCE=1", "status": "derived", "note": "2.6e8 x (17.4 keV / 13 eV) x 0.97 x 1.602e-19; real devices lower (angular losses, dead layers)"},
+        "range_in_air": {"value": "~5.5", "unit": "cm", "status": "sourced", "note": "Oregon State data sheet"}
+      },
+      "url": "https://isotopes.gov/sites/default/files/2025-02/Nickel-63%20Product%20Information.pdf",
+      "url_secondary": "https://ehs.oregonstate.edu/sites/ehs.oregonstate.edu/files/pdf/rso/data_sheet_ni63.pdf",
+      "url_tertiary": "https://iint.nuaa.edu.cn/_upload/article/files/22/30/197c60be491a9a715ce7f0e7cedf/f393de31-7af9-4566-89e9-18cf0bbf3e0f.pdf",
+      "how_used": "Placed face-down on the diode (gap < few um, in vacuum or inert gas) for Isc/Voc/Pmax; also stacked in multilayer prototypes (Bormashov 2018: 2 um Ni-63 between 200 diamond converters, ~1 uW, 10 uW/cm^3).",
+      "what_it_limits": "Self-absorption caps emitted flux (~10^8 beta/s/cm^2), so Isc is ~1-50 nA/cm^2; activity non-uniformity and source-device gap dominate run-to-run Isc variance."
+    },
+    {
+      "id": "source_c14",
+      "role": "Long-life beta source (C-14), e.g. C-14 incorporated into a diamond layer",
+      "maker": "Custom (no commercial per-area spec found; Arkenlight/UKAEA-Bristol announced C-14 diamond in 2024)",
+      "model": "C-14 diamond layer or C-14 labelled source",
+      "key_specs": {
+        "half_life": {"value": 5730, "unit": "y", "status": "sourced"},
+        "beta_max_energy": {"value": 156.4, "unit": "keV", "status": "sourced"},
+        "beta_mean_energy": {"value": 49.5, "unit": "keV", "status": "sourced"},
+        "range_in_water_tissue": {"value": 0.030, "unit": "cm", "status": "sourced"},
+        "range_in_air": {"value": 25.4, "unit": "cm", "status": "sourced"},
+        "gm_pancake_efficiency": {"value": "~3", "unit": "% (survey meter, U-Mich sheet)", "status": "sourced"},
+        "lsc_efficiency": {"value": "~95", "unit": "%", "status": "sourced"}
+      },
+      "url": "https://ehs.umich.edu/wp-content/uploads/2016/04/Carbon-14.pdf",
+      "url_secondary": "https://en.wikipedia.org/wiki/Diamond_battery",
+      "how_used": "Higher-energy betas penetrate tens of um of diamond, so a thicker i-layer is needed; activity per area is low because of the 5730 y half-life.",
+      "what_it_limits": "Low specific activity (long half-life) gives very low current density; source activity uncertainty dominates efficiency uncertainty."
+    },
+    {
+      "id": "source_am241",
+      "role": "Alpha calibration source for pulse-height CCE spectroscopy",
+      "maker": "ORTEC (AMETEK)",
+      "model": "AM-1 (AM-1C 0.1 uCi) electrodeposited Am-241",
+      "key_specs": {
+        "activity": {"value": 0.1, "unit": "uCi nominal (3.7 kBq), calibrated to within 1 %", "status": "sourced"},
+        "alpha_energies": {"value": "5.486 MeV (85 %), 5.443 MeV (12.8 %)", "unit": "MeV", "status": "sourced"},
+        "active_diameter": {"value": 3, "unit": "mm", "status": "sourced"},
+        "equivalent_source_thickness": {"value": "<8", "unit": "keV", "status": "sourced"},
+        "backing": {"value": "Pt foil 0.127 mm on SS holder", "unit": "", "status": "sourced"},
+        "eh_pairs_per_5486keV_alpha": {"value": 4.22e5, "unit": "pairs", "status": "derived", "note": "5.486 MeV / 13 eV"}
+      },
+      "url": "https://www.ortec-online.com/products/radiation-detectors/silicon-charged-particle-radiation-detectors/si-charged-particle-radiation-detector-accessories/am-1",
+      "how_used": "In vacuum chamber facing the diode electrode; peak position vs reference Si detector gives CCE.",
+      "what_it_limits": "Source thickness (<8 keV) and any air path broaden/shift the peak; alphas probe only the top ~10 um (approx.), not the full beta generation depth."
+    },
+    {
+      "id": "csa_cr110",
+      "role": "Charge-sensitive preamplifier for alpha CCE spectroscopy",
+      "maker": "Cremat Inc.",
+      "model": "CR-110",
+      "key_specs": {
+        "enc_at_0pF": {"value": 200, "unit": "electrons rms (1 us Gaussian shaping)", "status": "sourced"},
+        "enc_slope": {"value": 4, "unit": "electrons rms per pF", "status": "sourced"},
+        "rise_time": {"value": "7 ns + ~0.4 ns/pF", "unit": "ns", "status": "sourced"},
+        "decay_time_constant": {"value": 140, "unit": "us (Rf 100 MOhm x Cf 1.4 pF)", "status": "uncertain", "note": "page text garbled as '140 s'"},
+        "gain": {"value": "~0.7 V/pC implied by Cf = 1.4 pF; datasheet text garbled", "unit": "V/pC", "status": "uncertain"},
+        "max_charge": {"value": 2.1, "unit": "pC (~1.3e7 e)", "status": "sourced"},
+        "power": {"value": 70, "unit": "mW", "status": "sourced"}
+      },
+      "url": "https://iris.wiki.triumf.ca/w/images/4/47/CR-110.pdf",
+      "how_used": "Integrates alpha-induced charge; output to shaping amp and MCA.",
+      "what_it_limits": "ENC ~240 e rms at 10 pF => ~565 e FWHM = 0.13 % of a 4.22e5-pair alpha signal (~7 keV FWHM) (derived); detector capacitance and leakage noise add to this."
+    },
+    {
+      "id": "csa_a250",
+      "role": "Low-noise alternative charge-sensitive preamplifier",
+      "maker": "Amptek",
+      "model": "A250 (A250CF CoolFET variant available)",
+      "key_specs": {
+        "noise": {"value": "~100 (<100 at room temperature; input-FET dependent)", "unit": "electrons rms", "status": "sourced"},
+        "sensitivity": {"value": "1 V/pC (Cf = 1 pF); 0.16 uV/electron", "unit": "V/pC", "status": "sourced"},
+        "rise_time": {"value": "2.5 ns @ 0 pF; 4.5 ns @ 100 pF", "unit": "ns", "status": "sourced"},
+        "power": {"value": 19, "unit": "mW typical", "status": "sourced"}
+      },
+      "url": "https://www.amptek.com/internal-products/a250-charge-sensitive-preamplifier",
+      "how_used": "Swapped for CR-110 when best energy resolution is needed.",
+      "what_it_limits": "~100 e rms -> ~0.06 % FWHM electronic contribution at 5.5 MeV in diamond (derived); not the limiting term vs ~0.4 % intrinsic scCVD resolution."
+    },
+    {
+      "id": "shaping_amp_ortec672",
+      "role": "Spectroscopy shaping amplifier",
+      "maker": "ORTEC (AMETEK)",
+      "model": "672",
+      "key_specs": {
+        "shaping_times": {"value": "0.5, 1, 2, 3, 6, 10 (Gaussian or triangular)", "unit": "us", "status": "sourced"},
+        "gain": {"value": "2.5-1500", "unit": "x", "status": "sourced"},
+        "input_noise": {"value": "<5.0 (gain >100, manual PZ); <4.5 (gain >1000)", "unit": "uV rms", "status": "sourced"},
+        "integral_nonlinearity": {"value": "<±0.025", "unit": "% (0-10 V)", "status": "sourced"},
+        "pileup_pulse_pair_resolution": {"value": 500, "unit": "ns typical", "status": "sourced"}
+      },
+      "url": "https://www.ortec-online.com/products/electronic-instruments/amplifiers/672",
+      "how_used": "Shapes CSA output (1-2 us) for MCA.",
+      "what_it_limits": "Shaping time trades series vs parallel noise; ballistic deficit if shaping is short relative to charge-collection time in thick or low-field diamond."
+    },
+    {
+      "id": "mca_easy8k",
+      "role": "Multichannel analyser for pulse-height spectra",
+      "maker": "ORTEC (AMETEK)",
+      "model": "EASY-MCA-8k",
+      "key_specs": {
+        "channels": {"value": 8192, "unit": "channels (selectable 4k/2k/1k/512)", "status": "sourced"},
+        "dead_time": {"value": "<2", "unit": "us incl. memory transfer (Gedcke-Hale live-time)", "status": "sourced"},
+        "integral_nonlinearity": {"value": "<=±0.025", "unit": "% over top 99 %", "status": "sourced"},
+        "differential_nonlinearity": {"value": "<±1", "unit": "% over top 99 %", "status": "sourced"},
+        "input_range": {"value": "0 to +10", "unit": "V", "status": "sourced"}
+      },
+      "url": "https://www.ortec-online.com/products/electronic-instruments/multi-channel-analyzers/basic-analog/easy-mca-2k-or-8k",
+      "how_used": "Records alpha peaks; peak centroid vs Si reference detector gives CCE.",
+      "what_it_limits": "Channel width (~0.7 keV/channel at ~6 MeV full scale, derived) and INL limit CCE precision to ~0.03-0.1 %."
+    },
+    {
+      "id": "vacuum_chamber_ortec807",
+      "role": "Vacuum chamber for alpha spectroscopy and isotope-on-diode tests outside the cryostat",
+      "maker": "ORTEC (AMETEK)",
+      "model": "807 vacuum chamber (+ ALPHA-PPS or ALPHA-MINI-PPS pump station)",
+      "key_specs": {
+        "source_detector_distance": {"value": "variable up to ~12.7", "unit": "cm", "status": "sourced"},
+        "internal_size": {"value": "14.45 deep x 10.48 wide (mouth)", "unit": "cm", "status": "sourced"},
+        "signal_connector": {"value": "BNC outside / Microdot inside", "unit": "", "status": "sourced"},
+        "vacuum_level": {"value": "not_stated", "unit": "", "status": "uncertain"}
+      },
+      "url": "https://www.ortec-online.com/products/radiation-detectors/silicon-charged-particle-radiation-detectors/si-charged-particle-radiation-detector-accessories/807",
+      "how_used": "Holds Am-241 source and diamond die for CCE; Ni-63 cell tests in vacuum.",
+      "what_it_limits": "Residual pressure adds alpha energy loss (peak shift) and, for Ni-63, attenuation of the low-energy beta tail."
+    },
+    {
+      "id": "raman_pl_labram_hr",
+      "role": "Raman/PL mapping: diamond quality (1332 cm^-1 line width, stress), N-V/Si-V and other defect PL, non-diamond carbon",
+      "maker": "HORIBA Scientific",
+      "model": "LabRAM HR Evolution",
+      "key_specs": {
+        "spectrograph_focal_length": {"value": 800, "unit": "mm", "status": "sourced"},
+        "laser_wavelength_range": {"value": "325-1064", "unit": "nm (UV to NIR options)", "status": "sourced"},
+        "confocal_spatial_resolution": {"value": "sub-micron", "unit": "um", "status": "sourced"},
+        "pl_configuration": {"value": "dedicated Raman/PL configurations available", "unit": "", "status": "sourced"},
+        "temperature_stages": {"value": "4 K to 1500 °C (accessory stages)", "unit": "", "status": "sourced"},
+        "spectral_resolution": {"value": "not stated numerically in brochure", "unit": "cm^-1", "status": "uncertain"}
+      },
+      "url": "https://www.horiba.com/fileadmin/uploads/Scientific/Documents/Raman/labrambro.pdf",
+      "how_used": "Incoming substrate and post-growth mapping; FWHM of the diamond Raman line and PL defect bands correlate with CCE/lifetime.",
+      "what_it_limits": "Raman/PL are indirect proxies for electrical quality; spectral resolution limits detection of small stress shifts."
+    },
+    {
+      "id": "survey_meter_radeye_b20",
+      "role": "Contamination survey meter (alpha/beta/gamma) for C-14 and Am-241",
+      "maker": "Thermo Fisher Scientific",
+      "model": "RadEye B20 / B20-ER",
+      "key_specs": {
+        "detector": {"value": "pancake GM, 44 mm window, 1.8-2.0 mg/cm^2", "unit": "", "status": "sourced"},
+        "efficiency_2pi_C14": {"value": 19, "unit": "%", "status": "sourced"},
+        "efficiency_2pi_Am241": {"value": 28, "unit": "%", "status": "sourced"},
+        "efficiency_2pi_Sr_Y90": {"value": 36, "unit": "%", "status": "sourced"},
+        "efficiency_Ni63": {"value": "not listed (expected very low; use LSC wipes)", "unit": "", "status": "uncertain"}
+      },
+      "url": "https://documents.thermofisher.com/TFS-Assets/CAD/Specification-Sheets/RadEye-B20-e-V1-0-A4.pdf",
+      "how_used": "Routine surveys of benches, gloves, stage; C-14 and Am-241 contamination checks.",
+      "what_it_limits": "Cannot reliably see Ni-63 surface contamination (Oregon State sheet: hard to find with normal survey equipment), so Ni-63 control relies on wipe tests + LSC."
+    },
+    {
+      "id": "lsc_hidex_300sl",
+      "role": "Liquid scintillation counter for Ni-63/C-14 wipe tests and source activity assay",
+      "maker": "Hidex (alt.: Revvity Tri-Carb 2910 TR, used in Korean Ni-63 betavoltaic work)",
+      "model": "300 SL automatic TDCR LSC",
+      "key_specs": {
+        "method": {"value": "TDCR (triple-to-double coincidence ratio)", "unit": "", "status": "sourced"},
+        "wipe_recovery_C14": {"value": "87-96", "unit": "%", "status": "sourced"},
+        "wipe_recovery_H3": {"value": "47-52", "unit": "%", "status": "sourced"},
+        "Ni63_efficiency": {"value": "not stated on page", "unit": "", "status": "uncertain"},
+        "calibration_standard": {"value": "NIST SRM 4226d Ni-63: 85.94 kBq/g ±0.84 % (k=2), CIEMAT/NIST LS", "unit": "", "status": "sourced"}
+      },
+      "url": "https://www.hidex.com/material/hidex-wipe-testing",
+      "url_secondary": "https://tsapps.nist.gov/srmext/certificates/4226d.pdf",
+      "how_used": "Leak/wipe tests of sealed Ni-63 sources; activity assay of electroplating solutions to compute deposited activity.",
+      "what_it_limits": "Activity uncertainty (~1 % with SRM traceability; larger for plated foils with self-absorption) propagates directly into conversion-efficiency uncertainty."
+    },
+    {
+      "id": "glovebox_mbraun",
+      "role": "Inert-atmosphere glovebox for source handling, assembly and encapsulation",
+      "maker": "MBRAUN",
+      "model": "UNIlab pro / LABmaster pro",
+      "key_specs": {
+        "o2_h2o_level": {"value": "<1", "unit": "ppm", "status": "sourced"},
+        "working_gas": {"value": "N2, Ar, He", "unit": "", "status": "sourced"},
+        "pressure_modes": {"value": "under- and over-pressure", "unit": "", "status": "sourced"},
+        "leak_rate": {"value": "not_stated on page", "unit": "", "status": "uncertain"}
+      },
+      "url": "https://www.mbraun.com/en/products/glovebox-workstations/articles/labmasterpro.html",
+      "how_used": "Run at negative pressure for open-source work (unsealed Ni-63 plating/handling); assembly of source-device stacks.",
+      "what_it_limits": "Not a bottleneck for measurement; the radiological configuration (negative pressure, HEPA exhaust) is the licensing-relevant feature."
+    },
+    {
+      "id": "fume_hood_plating",
+      "role": "Radiochemistry fume hood for Ni-63 electroplating (NiCl2 in HCl)",
+      "maker": "Generic radioisotope-rated fume hood (stainless, coved, HEPA/charcoal exhaust as required by licence)",
+      "model": "n/a",
+      "key_specs": {
+        "feedstock_chemistry": {"value": "NiCl2 in 0.1 M HCl", "unit": "", "status": "sourced", "note": "NIDC product sheet"}
+      },
+      "url": "https://isotopes.gov/sites/default/files/2025-02/Nickel-63%20Product%20Information.pdf",
+      "how_used": "Electrodeposition of Ni-63 onto Ni/Cu/metal-contacted diamond; waste collection.",
+      "what_it_limits": "Plating uniformity and thickness control (activity per area) — the main source-side variance."
+    }
+  ],
+  "protocols": [
+    {
+      "id": "dark_iv",
+      "name": "Dark I-V (leakage, ideality, series resistance, barrier height)",
+      "instruments": ["smu_4200a_pa", "smu_6430", "electrometer_b2987", "probe_station_crx_vf"],
+      "steps": [
+        "Warm up SMUs >=60 min with caps on; run auto-calibration; measure open-circuit offset with probes lifted and subtract.",
+        "Mount die in dark, shielded, vacuum probe station; guarded triax to contacts; humidity <50 % if not in vacuum.",
+        "Reverse sweep 0 to -V_max in steps with delay >= 5 x R*C (seconds on 1-10 pA ranges); record leakage vs field.",
+        "Forward sweep 0 to +3...+6 V (Shimaoka used -2 to +6 V, 10 mV steps) with compliance; record ln(I)-V.",
+        "Fit ideality n from the linear ln(I) region above the instrument floor; extract Rs and barrier height with Cheung-Cheung method (Olivero et al. got n ~1.51, Rs ~5 Ohm, phi_B ~1.4 eV on Schottky diamond).",
+        "Repeat on a second instrument (6430/B2987) to confirm fA-level values are device, not fixture."
+      ],
+      "extracts": ["reverse leakage I_R(V)", "ideality factor n", "series resistance Rs", "shunt resistance", "Schottky barrier height", "rectification ratio"],
+      "references": [
+        "https://iris.unito.it/bitstream/2318/87278/5/Manuscript_Olivero_4aperto.pdf",
+        "https://www.tek.com/en/documents/application-note/optimizing-low-current-measurements-4200a-scs-parameter-analyzer",
+        "https://mdr.nims.go.jp/filesets/6f4c9960-53c8-423e-8e0e-c911a22fd476.md"
+      ]
+    },
+    {
+      "id": "betavoltaic_iv_isotope",
+      "name": "Betavoltaic I-V under isotope (Isc, Voc, FF, Pmax, efficiency)",
+      "instruments": ["smu_4200a_pa", "electrometer_b2987", "probe_station_crx_vf", "vacuum_chamber_ortec807", "source_ni63", "source_c14", "lsc_hidex_300sl"],
+      "steps": [
+        "Assay source activity (LSC traceable to NIST SRM 4226d for Ni-63) and record area; compute emitted power using mean energy (Ni-63 ~17.4 keV, C-14 ~49.5 keV).",
+        "Mount source face-down over the junction with fixed, measured gap in vacuum or inert gas; record dark I-V first (same fixture).",
+        "Sweep V from slightly negative through Voc with long dwell; record I-V and P-V.",
+        "Extract Isc (I at V=0), Voc (V at I=0), Pmax, FF = Pmax/(Voc*Isc).",
+        "Compute CCE-type ratio Q = Isc / I_EHP where I_EHP = (incident power / 13 eV) * e * (1 - backscatter); conversion efficiency = Pmax / incident beta power.",
+        "Subtract dark-current curve; repeat with source removed to check for photo/thermal artefacts."
+      ],
+      "extracts": ["Isc", "Voc", "FF", "Pmax", "Q (charge collection ratio)", "conversion efficiency", "power density"],
+      "references": [
+        "https://mdr.nims.go.jp/filesets/6f4c9960-53c8-423e-8e0e-c911a22fd476.md",
+        "https://koreascience.kr/article/JAKO201620340965664.pdf",
+        "https://en.wikipedia.org/wiki/Diamond_battery"
+      ]
+    },
+    {
+      "id": "ebeam_iv_and_ebic",
+      "name": "SEM e-beam betavoltaic emulation and EBIC line scans (CCE vs depth, diffusion length, depletion width)",
+      "instruments": ["sem_gemini450", "ebic_amp_kleindiek", "smu_6430", "smu_4200a_pa"],
+      "steps": [
+        "Measure beam current in a Faraday cup (picoammeter) before and after each run; use 17.4 kV to mimic Ni-63 mean energy (CASINO: ~2 um penetration, ~3 % reflectance in diamond).",
+        "Raster/defocus the beam over the full mesa; record I-V under beam; Q = Isc / (I_beam * E_beam(1-eta_bs) / 13 eV).",
+        "Cleave or FIB a cross-section; acquire EBIC line scans perpendicular to the junction at several biases.",
+        "Fit EBIC(x) outside the depletion region to exp(-x/L) for diffusion length (L = sqrt(D*tau)); plot plateau width vs bias and fit W = sqrt(2*eps*(Vbi+V)/(e*N)) for depletion width/doping.",
+        "Plan-view: vary beam energy (5-30 keV) to get CCE vs generation depth (Wu-Wittry type fit) and compare to Monte Carlo deposition.",
+        "Keep generation volume smaller than L or treat with Monte Carlo deconvolution."
+      ],
+      "extracts": ["CCE vs depth", "minority-carrier diffusion length", "depletion width vs bias", "net doping", "Vbi (cross-check)", "e-beam conversion efficiency"],
+      "references": [
+        "https://mdr.nims.go.jp/filesets/6f4c9960-53c8-423e-8e0e-c911a22fd476.md",
+        "https://confluence.cornell.edu/download/attachments/336378038/introduction_to_ebic.pdf?api=v2",
+        "https://iris.unito.it/bitstream/2318/87278/5/Manuscript_Olivero_4aperto.pdf"
+      ]
+    },
+    {
+      "id": "alpha_cce_spectroscopy",
+      "name": "Alpha-particle pulse-height CCE spectroscopy",
+      "instruments": ["source_am241", "vacuum_chamber_ortec807", "csa_cr110", "csa_a250", "shaping_amp_ortec672", "mca_easy8k"],
+      "steps": [
+        "Calibrate the chain with a Si surface-barrier/PIPS reference detector (3.6 eV/pair) and a test-pulse capacitor.",
+        "Mount diamond diode facing Am-241 in vacuum; bias through CSA; shaping 0.5-2 us.",
+        "Acquire spectra vs bias (both polarities to separate electron and hole collection).",
+        "CCE = (peak centroid_diamond / pairs expected at 13 eV) relative to the Si reference charge; FWHM gives energy resolution.",
+        "Benchmark: scCVD reached ~97 % CCE for electrons and holes and ~0.4 % FWHM at 5.486 MeV (Sato et al., EPL 2014)."
+      ],
+      "extracts": ["CCE (electrons, holes)", "energy resolution FWHM", "mu*tau product (Hecht fit vs bias)", "polarization/priming effects"],
+      "references": [
+        "https://epljournal.edpsciences.org/10.1209/0295-5075/108/42001",
+        "https://www.ortec-online.com/products/radiation-detectors/silicon-charged-particle-radiation-detectors/si-charged-particle-radiation-detector-accessories/am-1",
+        "https://iris.unito.it/bitstream/2318/87278/5/Manuscript_Olivero_4aperto.pdf"
+      ]
+    },
+    {
+      "id": "cv_profiling",
+      "name": "C-V profiling (doping, built-in voltage)",
+      "instruments": ["cvu_4210", "probe_station_crx_vf"],
+      "steps": [
+        "Open/short compensation at the probe tips; choose frequency (1 kHz-1 MHz) and 10-30 mV AC.",
+        "Sweep DC bias reverse to slightly forward; record Cp and G.",
+        "Plot 1/C^2 vs V: intercept gives Vbi, slope gives net doping; N(W) profile from dC/dV.",
+        "Repeat vs frequency and temperature, because deep B/P acceptors/donors in diamond freeze out and change apparent C."
+      ],
+      "extracts": ["net doping profile N(x)", "built-in voltage Vbi", "zero-bias depletion width"],
+      "references": [
+        "https://www.tek.com/en/documents/application-note/c-v-testing-semiconductor-components-and-devices-applications-guide/4200-cv-applicationsguiderepaired",
+        "https://iris.unito.it/bitstream/2318/87278/5/Manuscript_Olivero_4aperto.pdf"
+      ]
+    },
+    {
+      "id": "temperature_sweep",
+      "name": "Temperature sweeps (I-V, C-V, betavoltaic output vs T)",
+      "instruments": ["probe_station_crx_vf", "hot_stage_linkam", "smu_4200a_pa", "cvu_4210"],
+      "steps": [
+        "Step T (e.g. 150-420 K in CRX-VF; up to 873 K in Linkam) and wait for ±10 mK stability plus device settling.",
+        "At each T: dark I-V, C-V, and I-V under source or e-beam.",
+        "Fit Isc(T), Voc(T), FF(T), efficiency(T); Arrhenius of leakage and dopant ionisation.",
+        "Benchmark: diamond pn betavoltaic 18-24 % efficiency (e-beam) over 150-300 K, flatter than Si (Shimaoka/NIMS)."
+      ],
+      "extracts": ["Voc temperature coefficient", "activation energies", "efficiency vs T"],
+      "references": [
+        "https://mdr.nims.go.jp/datasets/22ac5e37-1e65-49c9-9c43-644b234c024f.md"
+      ]
+    },
+    {
+      "id": "ageing_stability",
+      "name": "Long-term stability / ageing",
+      "instruments": ["electrometer_b2987", "hot_stage_linkam", "source_ni63", "lsc_hidex_300sl"],
+      "steps": [
+        "Log Isc (and periodic full I-V) continuously at fixed T for weeks-months using battery-powered electrometer.",
+        "Correct for source decay (Ni-63 101.1 y: ~0.7 %/yr; C-14 negligible).",
+        "Accelerated tests: elevated temperature in Linkam stage; periodic dark I-V for leakage drift.",
+        "Wipe-test sealed sources every 6 months (LSC) and after any thermal stress.",
+        "Re-measure SMU offset at least monthly."
+      ],
+      "extracts": ["Isc/Pmax drift rate after decay correction", "leakage drift", "source integrity"],
+      "references": [
+        "https://tsapps.nist.gov/srmext/certificates/4226d.pdf",
+        "https://ehs.oregonstate.edu/sites/ehs.oregonstate.edu/files/pdf/rso/data_sheet_ni63.pdf",
+        "https://www.tek.com/en/documents/application-note/optimizing-low-current-measurements-4200a-scs-parameter-analyzer"
+      ]
+    },
+    {
+      "id": "source_activity_calibration",
+      "name": "Source activity calibration",
+      "instruments": ["lsc_hidex_300sl", "source_ni63"],
+      "steps": [
+        "Calibrate LSC efficiency for Ni-63 with NIST SRM 4226d (CIEMAT/NIST, 0.84 % k=2).",
+        "Assay plating solution aliquots before and after deposition; deposited activity = difference.",
+        "Convert to areal activity and thickness (0.0445 um per mCi/cm^2); model emitted flux with self-absorption (saturation ~6 um).",
+        "Optionally confirm emitted flux with a calibrated Si detector or by Isc of a reference Si PIN diode (Shimaoka used Hamamatsu S3590-09)."
+      ],
+      "extracts": ["total activity (Bq)", "areal activity (Bq/cm^2)", "emitted flux and power"],
+      "references": [
+        "https://tsapps.nist.gov/srmext/certificates/4226d.pdf",
+        "https://iint.nuaa.edu.cn/_upload/article/files/22/30/197c60be491a9a715ce7f0e7cedf/f393de31-7af9-4566-89e9-18cf0bbf3e0f.pdf",
+        "https://koreascience.kr/article/JAKO201620340965664.pdf"
+      ]
+    }
+  ],
+  "facility": [
+    {
+      "item": "Cleanroom",
+      "detail": "ISO 14644-1 Class 5 (or better) bays for lithography/metallisation and substrate prep, Class 6-7 for MPCVD and test; class is defined by airborne particle counts 0.1-5 um.",
+      "url": "https://www.iso.org/standard/53394.html"
+    },
+    {
+      "item": "Radioactive material licence",
+      "detail": "Possession/use licence from the national regulator covering Ni-63 (open plating work and sealed sources), C-14 and the Am-241 check source, with activity limits, named radiation protection officer and approved rooms.",
+      "url": "https://law.resource.org/pub/us/cfr/ibr/inc/iso/iso.2919.1999.pdf"
+    },
+    {
+      "item": "Sealed-source design and leak testing",
+      "detail": "Finished Ni-63 sources should be classified to ISO 2919 and leak-tested to ISO 9978 methods (wipe tests every 6 months typical), counted by LSC because GM meters barely see Ni-63.",
+      "url": "https://law.resource.org/pub/us/cfr/ibr/inc/iso/iso.9978.1992.pdf"
+    },
+    {
+      "item": "Separated open-source radiochemistry area",
+      "detail": "Ni-63 electroplating in a designated radiochemistry hood/negative-pressure glovebox outside the device cleanroom, with waste segregation and contamination surveys (LSC wipes for Ni-63, GM for C-14/Am-241).",
+      "url": "https://ehs.oregonstate.edu/sites/ehs.oregonstate.edu/files/pdf/rso/data_sheet_ni63.pdf"
+    },
+    {
+      "item": "Dose and contamination controls",
+      "detail": "Ni-63 and C-14 are low-energy beta emitters with negligible external dose (thin plastic shielding suffices for C-14); the risk is internal intake, so focus on contamination control, gloves and inventory accounting rather than shielding or personal dosimetry.",
+      "url": "https://ehs.umich.edu/wp-content/uploads/2016/04/Carbon-14.pdf"
+    },
+    {
+      "item": "Low-current measurement environment",
+      "detail": "Electrically shielded, vibration-isolated, humidity-controlled (<50 %RH) test room with single-point grounding; required to reach fA floors.",
+      "url": "https://www.tek.com/en/documents/application-note/optimizing-low-current-measurements-4200a-scs-parameter-analyzer"
+    }
+  ],
+  "simulation_limits_summary": {
+    "current_floors_A": {
+      "B2987_2pA_range_rms_noise": 1.4e-16,
+      "6430_1pA_range_pp_noise": 4e-16,
+      "4200PA_1pA_range_offset": 1e-14,
+      "4200PA_100pA_range_offset": 3e-14,
+      "B2987_offset": 3e-15,
+      "EBIC_amp_floor": 1.5e-14,
+      "probe_station_unguarded_leakage_per_volt": 1e-11
+    },
+    "signal_scale_derived": {
+      "Ni63_saturated_planar_Jsc_upper_bound_A_per_cm2": 5.5e-8,
+      "typical_measured_Jsc_range_A_per_cm2": "1e-9 to 1e-7",
+      "mesa_240um_diameter_area_cm2": 4.52e-4,
+      "mesa_240um_Isc_at_1_to_55_nA_per_cm2_A": "4.5e-13 to 2.5e-11",
+      "alpha_pairs_5486keV": 4.22e5,
+      "cr110_fwhm_fraction_of_alpha_at_10pF": 0.0013
+    },
+    "flagged_inconsistency": "Shimaoka et al. (NIMS record) quote an e-beam flux of 1.1e11 e/cm^2/s (= 17.6 nA/cm^2 beam) to emulate Ni-63, ~400x the derived ~2.6e8 beta/cm^2/s from a saturated planar Ni-63 layer; check the paper before using that flux as a 'Ni-63 equivalent'."
+  }
+}

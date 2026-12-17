@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diamond battery lab</title>
+<meta name="claude:search" content="A real-time virtual laboratory for diamond betavoltaic (nuclear diamond) batteries. A 3D lab holds a glovebox, MPCVD reactor, cryogenic probe station with parameter analyzer, SEM with EBIC, alpha spectroscopy chain and a production bench; a scattering electron Monte Carlo and a device model run live behind each instrument. It validates itself against published diamond betavoltaic experiments and lists every known flaw.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f6,#0b1416);--panel:light-dark(#ffffff,#11211f);--ink:light-dark(#0d1b1e,#e6f1ef);--mute:light-dark(#4c5f62,#9db3b0);--line:light-dark(#d3dddc,#24393a);--lab:#0c1c1f;--labink:#e9f6f4;--acc:#e0115f;--ice:#59c9f0;--ok:light-dark(#137a55,#3fcf98);--warn:light-dark(#9a6200,#f0b44a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:6px}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.note{font-size:14px;color:var(--mute);margin:4px 0 0;max-width:80ch}
+button,select,input{font:inherit}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+.good{color:var(--ok);font-weight:600}.fair{color:var(--warn);font-weight:600}.bad{color:var(--acc);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--lab);color:var(--labink)}
+.top h1{font-size:clamp(32px,5vw,50px)}
+.top .note{color:#a9c4c0;font-size:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}}
+.left{display:grid;gap:12px;align-content:start}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 10%,#1a393d,#061012);width:100%;aspect-ratio:16/10}
+@media(max-width:600px){.stage{aspect-ratio:4/3}}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+.tag{position:absolute;font-size:13px;color:#cfe9e5;background:rgba(6,16,18,.75);padding:4px 8px;border-radius:6px;pointer-events:none}
+#loading{left:12px;top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;border-radius:999px;border:1px solid #2f4b4f;background:#0f2427;color:#d7ece9;padding:4px 14px;cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.mc{background:#071315;border-radius:14px;padding:10px 12px 12px}
+.mc h3{font:600 14px "Red Hat Text",sans-serif;color:#9ec3be;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#mcv{width:100%;height:230px;display:block;margin-top:6px}
+.bench{background:#122a2e;border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start;color:#d7ece9}
+.bench h3{font-size:20px;color:#fff}
+.bench .who{font-size:13px;color:#8fb2ad;margin-top:-4px}
+.bench label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;color:#cfe3e0}
+.bench label output{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.bench input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ice);height:28px}
+.bench select{grid-column:1/-1;min-height:44px;border-radius:8px;border:1px solid #2f4b4f;background:#0b1b1e;color:#eaf6f4;padding:0 10px;font-size:16px}
+.bench .hint{font-size:13px;color:#8fb2ad;margin:-4px 0 0}
+.bench .act{display:flex;flex-wrap:wrap;gap:8px}
+.bench .act button{min-height:44px;border-radius:9px;border:1px solid #3a5a5e;background:#183a3f;color:#eaf6f4;font-weight:600;cursor:pointer;padding:6px 14px}
+.bench .act button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.bench button:focus-visible,.bench select:focus-visible,.bench input:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.bench button:disabled{opacity:.55;cursor:wait}
+.bench .read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:14px;background:#0b1b1e;border-radius:10px;padding:10px}
+.bench .read b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+#status{font-size:13px;color:#9ec3be;min-height:20px}
+.pane{display:none;gap:10px}.pane.on{display:grid}
+</style>
+<section class="band top">
+ <div class="wrap">
+  <h1>Diamond battery lab</h1>
+  <p class="note" id="headline">A real-time virtual lab, checked against published diamond cells. A 6 µm membrane collects about 99% of Ni-63 charge, yet every design here converts only about 3–4% of decay energy.</p>
+  <div class="grid">
+   <div class="left">
+    <div class="stage" id="stage">
+     <canvas id="gl" aria-label="3D laboratory with glovebox, MPCVD reactor, probe station and parameter analyzer, SEM with EBIC, alpha spectroscopy chain and production bench. Click an instrument to open it."></canvas>
+     <div class="tag" id="loading">Loading 3D lab…</div>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Instruments"></div>
+    <div class="mc">
+     <h3><span>Live Monte Carlo cross-section</span><span id="mcN">0 electrons</span></h3>
+     <canvas id="mcv" aria-label="Electron trajectories through source, contact and diamond layers"></canvas>
+    </div>
+   </div>
+   <form class="bench" id="bench" onsubmit="return false">
+    <div class="pane on" data-p="source">
+     <h3>Source preparation</h3><p class="who">MBRAUN glovebox · radioisotope fume hood · Hidex 300 SL activity assay</p>
+     <label>Isotope<select id="iso"><option value="ni63">Nickel-63 (half-life 100 years)</option><option value="c14">Carbon-14 (half-life 5,700 years)</option></select></label>
+     <label for="ts">Source layer thickness<output id="tsO"></output><input id="ts" type="range" min="0.2" max="8" step="0.1" value="2"></label>
+     <label for="enr">Enrichment<output id="enrO"></output><input id="enr" type="range" min="1" max="100" step="1" value="20"></label>
+     <label>Cell geometry<select id="geo"><option value="sandwich">Source between two diamond cells</option><option value="backed">Source on 50 µm nickel foil, one cell</option></select></label>
+     <div class="read"><div>Areal activity<b id="rAct">–</b></div><div>Decay power<b id="rPdec">–</b></div></div>
+     <p class="hint">Activity uncertainty is about 1% with an SRM 4226d-traceable assay; plated foils are worse.</p>
+    </div>
+    <div class="pane" data-p="diode">
+     <h3>Diode growth</h3><p class="who">Seki SDS6K MPCVD · Element Six single-crystal substrates · LabRAM HR quality check</p>
+     <label>Device<select id="dev"><option value="nims">NIMS p-n diode (fitted to Shimaoka 2020)</option><option value="tisncm">TISNCM Pt Schottky (Bormashov)</option><option value="pim6">PIM membrane 6 µm (best collection in this lab)</option><option value="cea">CEA PIM membrane 15 µm (Delfaure 2016)</option></select></label>
+     <label for="t2">Drift layer thickness<output id="t2O"></output><input id="t2" type="range" min="0.5" max="60" step="0.1" value="2.4"></label>
+     <label for="N2">Drift layer doping<output id="N2O"></output><input id="N2" type="range" min="11" max="18" step="0.1" value="16"></label>
+     <label for="tq">Minority lifetime in undepleted layer<output id="tqO"></output><input id="tq" type="range" min="-2" max="3" step="0.05" value="1.34"></label>
+     <label for="sf">Interface recombination velocity<output id="sfO"></output><input id="sf" type="range" min="1" max="7" step="0.1" value="4"></label>
+     <label for="nx">Diode ideality (from dark I-V)<output id="nxO"></output><input id="nx" type="range" min="1" max="8" step="0.1" value="2"></label>
+     <label for="pb" id="pbL">Schottky barrier height<output id="pbO"></output><input id="pb" type="range" min="1" max="2.6" step="0.01" value="1.8"></label>
+     <label for="T">Stage temperature<output id="TO"></output><input id="T" type="range" min="80" max="420" step="5" value="300"></label>
+     <div class="read"><div>Built-in voltage<b id="rVbi">–</b></div><div>Depleted width at 0 V<b id="rW">–</b></div></div>
+    </div>
+    <div class="pane" data-p="iv">
+     <h3>Isotope I-V sweep</h3><p class="who">Lake Shore CRX-VF probe station · Keithley 4200A-SCS + 4200-PA · Keysight B2987B</p>
+     <label>Instrument<select id="smu"><option value="k4200">Keithley 4200A-SCS with 4200-PA preamp</option><option value="b2987">Keysight B2987B electrometer</option></select></label>
+     <label for="area">Device area<output id="areaO"></output><input id="area" type="range" min="-4" max="0" step="0.05" value="-3.35"></label>
+     <p class="hint">0.045 mm² is the NIMS 240 µm mesa. Small mesas push the current down to the instrument's floor.</p>
+     <div class="act"><button type="button" class="main" id="bIV">Run I-V sweep</button></div>
+     <div class="read"><div>Measured Isc<b id="mIsc">–</b></div><div>Measured Voc<b id="mVoc">–</b></div><div>Measured fill factor<b id="mFF">–</b></div><div>Sweep time<b id="mT">–</b></div></div>
+    </div>
+    <div class="pane" data-p="ebic">
+     <h3>E-beam and EBIC</h3><p class="who">ZEISS GeminiSEM 450 · Kleindiek EBIC amplifier · Faraday cup</p>
+     <label for="ib">Beam current<output id="ibO"></output><input id="ib" type="range" min="-11.5" max="-7.4" step="0.1" value="-9"></label>
+     <div class="act"><button type="button" class="main" id="bEB">Sweep 2–30 keV</button></div>
+     <p class="hint">A mono-energetic beam is not the isotope's spectrum; labs use the sweep to extract lifetimes and dead layers, then predict the isotope cell.</p>
+    </div>
+    <div class="pane" data-p="alpha">
+     <h3>Alpha charge collection</h3><p class="who">ORTEC AM-1 Am-241 · ORTEC 807 vacuum chamber · Cremat CR-110 · ORTEC 672 · EASY-MCA-8k</p>
+     <label for="dth">Detector thickness<output id="dthO"></output><input id="dth" type="range" min="20" max="500" step="5" value="100"></label>
+     <label for="bias">Bias voltage<output id="biasO"></output><input id="bias" type="range" min="0" max="500" step="5" value="100"></label>
+     <label for="mth">Hole µτ<output id="mthO"></output><input id="mth" type="range" min="-7" max="-3" step="0.05" value="-4.3"></label>
+     <label for="mte">Electron µτ<output id="mteO"></output><input id="mte" type="range" min="-7" max="-3" step="0.05" value="-4.74"></label>
+     <div class="act"><button type="button" class="main" id="bAL">Acquire spectrum</button><button type="button" id="bHE">Bias scan (Hecht)</button></div>
+     <p class="hint">Defaults: µτ from Hirano 2018 (holes 5×10⁻⁵, electrons 1.8×10⁻⁵ cm²/V).</p>
+    </div>
+    <div class="pane" data-p="prod">
+     <h3>Production and ageing</h3><p class="who">Wafer-level test on the probe station · Hidex LSC wipe tests</p>
+     <label for="spec">Collection spec at maximum power<output id="specO"></output><input id="spec" type="range" min="80" max="99.5" step="0.5" value="97"></label>
+     <label for="d0">Killer defect density<output id="d0O"></output><input id="d0" type="range" min="0" max="3" step="0.05" value="1.3"></label>
+     <div class="act"><button type="button" class="main" id="bBatch">Test 500 cells</button><button type="button" id="bAge">Ageing, 100 years</button></div>
+     <p class="hint">A cell passes when it meets the collection spec and gives at least 90% of nominal power. Scatter: lifetime ×/÷1.65, interface velocity ×/÷2, drift thickness ±8%, doping ±20%, dark current ×/÷3.</p>
+    </div>
+    <div class="pane" data-p="valid">
+     <h3>Validation bench</h3><p class="who">Re-runs published experiments through the same engines</p>
+     <div class="act"><button type="button" class="main" id="bVal">Run validation</button></div>
+     <p class="hint">Results fill the validation table below. Takes about 10–20 seconds.</p>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+   </form>
+  </div>
+ </div>
+</section>
+
+<style>
+.kpiband{background:var(--panel);border-bottom:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi b{display:block;font:700 clamp(26px,3.6vw,40px)/1.05 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi small{display:block;font-size:13px;color:var(--mute)}
+.kpi.hit b{color:var(--acc)}
+</style>
+<section class="band kpiband" aria-label="Live results">
+ <div class="wrap kpis">
+  <div class="kpi hit"><b id="kC">–</b><span>Charge collection at maximum power</span><small id="kCs"></small></div>
+  <div class="kpi"><b id="kV">–</b><span>Open-circuit voltage</span><small id="kVs"></small></div>
+  <div class="kpi"><b id="kF">–</b><span>Fill factor</span><small id="kFs"></small></div>
+  <div class="kpi"><b id="kP">–</b><span>Power per cm² of source</span><small id="kPs"></small></div>
+  <div class="kpi hit"><b id="kE">–</b><span>Total efficiency, decay to electricity</span><small id="kEs"></small></div>
+ </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+svg.ch{width:100%;height:260px;display:block;margin-top:10px}
+.bud{display:grid;gap:7px;margin-top:12px}
+.bud div{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 4.4em;gap:10px;align-items:center;font-size:14px}
+.bud i{display:block;height:15px;border-radius:4px;background:var(--line)}
+.bud .e i{background:var(--acc)}.bud .r i{background:#ff4d6d}.bud .c i{background:var(--ice)}
+.bud em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums;color:var(--mute)}
+.bud .e em{color:var(--acc);font-weight:600}
+</style>
+<section class="band">
+ <div class="wrap two">
+  <div><h2 id="ivH">I-V on the parameter analyzer</h2><p class="note" id="ivN">Line: device model. Dots: what the instrument records, with its offset, gain error and noise.</p><svg class="ch" id="ivc" role="img" aria-label="Current-voltage curve"></svg></div>
+  <div><h2 id="sxH">Collection by depth</h2><p class="note" id="sxN">Bars: where electron-hole pairs are made. Line: chance each pair is collected at the maximum-power voltage. Dashed: depleted region.</p><svg class="ch" id="sxc" role="img" aria-label="Instrument result chart"></svg></div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="wrap two">
+  <div><h2>Where the decay energy goes</h2><p class="note">Share of all decay energy in the source, from the live Monte Carlo.</p><div class="bud" id="bud"></div></div>
+  <div><h2 id="pdH">Production and ageing</h2><p class="note" id="pdN">Run “Test 500 cells” or “Ageing” on the production bench.</p><svg class="ch" id="pdc" role="img" aria-label="Production or ageing chart"></svg></div>
+ </div>
+</section>
+
+<section class="band" id="validation">
+ <div class="wrap">
+  <h2 id="vH">Validation against published experiments</h2>
+  <p class="note">Each row says what it is: fitted (sets a parameter, as a lab does from EBIC or I-V data), a weak or consistency check, or an independent prediction that was never tuned. Press “Run validation” on the validation bench to recompute live.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Experiment</th><th>Quantity</th><th>Published</th><th>Simulated</th><th>Error</th><th>Role</th></tr></thead><tbody id="vt"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>Flaws found in the earlier simulation, and what changed</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Flaw</th><th>Fix in this version</th><th>Status</th></tr></thead><tbody id="ft"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Instruments in the lab</h2>
+  <p class="note">Specs come from maker datasheets or facility pages; each limit below is applied in the virtual instrument.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Station</th><th>Instrument</th><th>Spec used</th><th>What it limits</th></tr></thead><tbody id="it"></tbody></table></div>
+ </div>
+</section>
+
+<style>
+.verdict{background:var(--lab);color:var(--labink)}
+.verdict p{color:#cfe3e0;max-width:80ch}
+.src a{color:inherit}
+.src li{margin:4px 0;font-size:14px;color:var(--mute)}
+</style>
+<section class="band verdict">
+ <div class="wrap">
+  <h2 style="color:#fff">What this lab can and cannot tell you</h2>
+  <p id="verdict"></p>
+ </div>
+</section>
+<section class="band src">
+ <div class="wrap">
+  <h2>Sources</h2>
+  <ul id="srcs"></ul>
+ </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../src/transport.js"></script>
+<script src="../src/device.js"></script>
+<script src="../src/sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

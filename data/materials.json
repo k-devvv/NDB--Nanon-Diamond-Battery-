@@ -1,0 +1,548 @@
+{
+ "_meta": {
+  "compiled": "2026-12-17",
+  "conventions": "each entry: value(s), units, source url(s), confidence (high/medium/low), notes. 'DERIVED' = computed by compiler from cited inputs, not quoted.",
+  "warning": "Several primary full texts (Pernot 2010 PRB, Shimaoka 2020/2024, Cañas 2023, NIST ESTAR form) were not readable from the sandbox; values flagged accordingly."
+ },
+ "density_g_cm3": {
+  "value": 3.515,
+  "src": [
+   "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/basic.html"
+  ],
+  "confidence": "high"
+ },
+ "atom_density_cm3": {
+  "value": 1.764e+23,
+  "src": [
+   "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/basic.html"
+  ],
+  "confidence": "high"
+ },
+ "lattice_constant_A": {
+  "value": 3.567,
+  "src": [
+   "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/basic.html"
+  ],
+  "confidence": "high"
+ },
+ "debye_temperature_K": {
+  "value": 1860,
+  "src": [
+   "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/basic.html"
+  ],
+  "confidence": "high",
+  "notes": "Cheng 2022 abstract quotes ~2220 K in the context of weak band-gap T-shift"
+ },
+ "dielectric_constant": {
+  "value": 5.7,
+  "src": [
+   "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/basic.html",
+   "https://arxiv.org/abs/2005.03884"
+  ],
+  "confidence": "high"
+ },
+ "thermal_conductivity_W_cmK": {
+  "value": "22-25",
+  "src": [
+   "https://arxiv.org/abs/2005.03884",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC11278176/"
+  ],
+  "confidence": "high"
+ },
+ "displacement_energy_eV": {
+  "value": "42-43",
+  "src": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC8746239/",
+   "https://www.tandfonline.com/doi/full/10.1080/26941112.2021.2017758"
+  ],
+  "confidence": "medium"
+ },
+ "band_gap": {
+  "Eg_300K_eV": {
+   "value": 5.47,
+   "range_reported": [
+    5.46,
+    5.6
+   ],
+   "src": [
+    "https://arxiv.org/abs/2005.03884",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11278176/",
+    "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html"
+   ],
+   "confidence": "high"
+  },
+  "dEg_dT_eV_per_K_at_300K": {
+   "value": -5.4e-05,
+   "unc": 5e-06,
+   "src": [
+    "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html"
+   ],
+   "orig": "Vavilov & Konorova 1976",
+   "confidence": "medium"
+  },
+  "model_DERIVED": "Eg(T) ~= 5.47 - 5.4e-5*(T-300) eV, valid ~150-500 K; shift is small because of high Debye temperature (Cheng 2022). A full Varshni fit was not found in an accessible source.",
+  "indirect": true,
+  "Gamma_direct_gap_eV": {
+   "value": "7.3-7.4",
+   "src": [
+    "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html"
+   ]
+  },
+  "spin_orbit_eV": {
+   "value": 0.006,
+   "src": [
+    "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html"
+   ]
+  }
+ },
+ "effective_masses_and_DOS": {
+  "electrons": {
+   "ml": 1.4,
+   "mt": 0.36,
+   "src": [
+    "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html",
+    "https://arxiv.org/abs/2005.03884"
+   ],
+   "alt_theory": {
+    "ml": 1.5,
+    "mt": 0.34,
+    "ref": "Willatzen & Cardona via Nebel"
+   },
+   "n_valleys": 6,
+   "m_dos_all_valleys": 1.9,
+   "m_conductivity": 0.48,
+   "confidence": "medium"
+  },
+  "holes": {
+   "Ioffe_cyclotron": {
+    "mhh": 2.12,
+    "mlh": 0.7,
+    "mso": 1.06
+   },
+   "Ioffe_recommended_m_dos": 0.8,
+   "m_dos_range_reported": [
+    0.16,
+    1.1
+   ],
+   "Willatzen_Cardona_via_Nebel": {
+    "mhh_100": 0.427,
+    "mhh_110": 0.69,
+    "mlh_100": 0.366,
+    "mlh_110": 0.276,
+    "mso": 0.394,
+    "mhh_dos": 0.588
+   },
+   "src": [
+    "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html",
+    "https://arxiv.org/abs/2005.03884"
+   ],
+   "confidence": "low",
+   "notes": "hole DOS mass is genuinely uncertain (factor ~2); propagates to Nv and to acceptor ionisation fraction"
+  },
+  "Nc_cm3": {
+   "Ioffe": "~1e20",
+   "DERIVED_300K": 6.6e+19,
+   "formula": "2.509e19*(m_dos/m0)^1.5*(T/300)^1.5 with m_dos=1.9",
+   "src": [
+    "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html"
+   ]
+  },
+  "Nv_cm3": {
+   "Ioffe": "~1e19",
+   "DERIVED_300K": 1.8e+19,
+   "formula": "same with m_dos=0.8",
+   "src": [
+    "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html"
+   ]
+  },
+  "ni_cm3_300K": {
+   "value": "~1e-27",
+   "src": [
+    "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html"
+   ],
+   "confidence": "medium"
+  }
+ },
+ "dopants": {
+  "boron_acceptor": {
+   "Ea_eV": 0.37,
+   "Ea_vs_NA": "0.36 eV for NA<~1e18; decreases gradually to 0.29 eV at 1e20; conductivity activation vanishes for [B]>2e20; metal-insulator transition >3e20; hopping dominates at RT for >=5e19",
+   "metallic_resistivity_ohm_cm": "1e-3 to 1e-2",
+   "src": [
+    "https://arxiv.org/abs/2005.03884",
+    "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html"
+   ],
+   "confidence": "high"
+  },
+  "phosphorus_donor": {
+   "Ed_eV": 0.57,
+   "compensation": "N_A/N_D=0.13 for 7e16 P ((111) CVD); compensating acceptors ~1e15 cm-3; films with P<1e16 become fully compensated",
+   "src": [
+    "https://arxiv.org/abs/2005.03884"
+   ],
+   "confidence": "high",
+   "notes": "Ioffe page still lists obsolete 0.84-1.16 eV (1990) - ignore"
+  },
+  "nitrogen": {
+   "levels_below_Ec_eV": [
+    1.7,
+    4.0
+   ],
+   "src": [
+    "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html",
+    "https://arxiv.org/abs/2005.03884"
+   ],
+   "notes": "deep; insulating CVD films show 1.7 eV conductivity activation (substitutional N)"
+  }
+ },
+ "mobility": {
+  "intrinsic_drift_TOF_300K": {
+   "electron": 4500,
+   "hole": 3800,
+   "units": "cm2/Vs",
+   "src": [
+    "https://pubmed.ncbi.nlm.nih.gov/12215638/"
+   ],
+   "confidence": "high",
+   "notes": "high-purity scCVD, low field. TRCR on ultrapure: e 7300, h 5300 (Hasan 2024)"
+  },
+  "detector_TOF_range": {
+   "value": "1600-2000 cm2/Vs",
+   "src": [
+    "https://www.tandfonline.com/doi/full/10.1080/26941112.2021.2017758"
+   ]
+  },
+  "hole_Hall_vs_B": {
+   "points": [
+    {
+     "NA": 6.4e+16,
+     "T_K": 290,
+     "mu": 1620
+    },
+    {
+     "NA": 6.4e+16,
+     "T_K": 215,
+     "mu": 2750
+    },
+    {
+     "NA": 5e+16,
+     "mu": 1500
+    },
+    {
+     "NA": 2e+18,
+     "mu": 1000
+    },
+    {
+     "NA": 1e+19,
+     "mu": 450
+    },
+    {
+     "NA": ">1e19",
+     "mu": "~100"
+    }
+   ],
+   "src": [
+    "https://arxiv.org/abs/2005.03884",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC10935413/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11278176/"
+   ],
+   "confidence": "medium",
+   "T_dependence": "ionised-impurity limited below ~280 K in doped films; acoustic T^-1.5 in undoped; steeper (intervalley/optical) above ~300-500 K"
+  },
+  "Pernot2010_PRB": {
+   "status": "NOT ACCESSED - only bibliographic record retrieved",
+   "url": "https://doi.org/10.1103/physrevb.81.205203",
+   "notes": "contains the standard empirical mu_h(NA,T) fit used by NIMS/Grenoble; obtain before fitting the p-layer"
+  },
+  "electron_Hall_P_doped_300K": {
+   "points": [
+    {
+     "ND": 7e+16,
+     "mu": 660
+    },
+    {
+     "ND": 1e+18,
+     "mu": 330
+    },
+    {
+     "ND": 3e+18,
+     "mu": 180
+    }
+   ],
+   "T_dependence": "T^-1.4 to 450 K, T^-2.6 above (7e16 film)",
+   "src": [
+    "https://arxiv.org/abs/2005.03884"
+   ],
+   "confidence": "high"
+  },
+  "digitised_T_curves": {
+   "notes": "Nebel arXiv:2005.03884 figure tables (machine-digitised, approx): Isberg TOF electrons ~3000 @300K, 5000 @200K, 13000 @100K; holes (Isberg) ~5200 @300K, 8300 @200K. Use only for shape, not absolute value.",
+   "src": [
+    "https://arxiv.org/abs/2005.03884"
+   ],
+   "confidence": "low"
+  },
+  "high_field": {
+   "electron_vsat_cm_s": {
+    "value": 15000000.0,
+    "unc": 1000000.0,
+    "T": "<=300 K",
+    "src": [
+     "https://arxiv.org/abs/2005.03884"
+    ]
+   },
+   "hole_Caughey_Thomas_RT_fit": {
+    "vs_cm_s": 14460000.0,
+    "Ec_V_um": 0.61,
+    "mu0_cm2Vs": 2370,
+    "beta": 0.95,
+    "dataset": "'All' TCT data",
+    "src": [
+     "https://arxiv.org/abs/2601.10807"
+    ],
+    "confidence": "low",
+    "notes": "table extracted from a 2026 review; assignment to holes inferred from surrounding text"
+   },
+   "generic_vsat": {
+    "value": "~1e7 cm/s",
+    "src": [
+     "https://www.tandfonline.com/doi/full/10.1080/26941112.2021.2017758"
+    ]
+   }
+  }
+ },
+ "recombination_and_transport": {
+  "mu_tau_cm2_V": {
+   "RT_range": [
+    1e-06,
+    0.001
+   ],
+   "cryogenic_max": 0.2,
+   "src": [
+    "https://www.tandfonline.com/doi/full/10.1080/26941112.2021.2017758"
+   ],
+   "scCVD_examples": {
+    "Hirano2018_general_grade_substrate": {
+     "holes": 5e-05,
+     "electrons": 1.8e-05
+    },
+    "on_IIa_HPHT_substrate_holes": 0.0003,
+    "src": [
+     "https://onlinelibrary.wiley.com/doi/full/10.1002/pssa.201800333"
+    ]
+   },
+   "confidence": "high"
+  },
+  "lifetime": {
+   "detector_grade_TOF": "several ns to several tens of ns (high-purity, ToF)",
+   "scCVD_general": "ns to several us",
+   "heavily_doped": "ns down to ps",
+   "exciton_radiative_fit_us": 1.5,
+   "src": [
+    "https://www.tandfonline.com/doi/full/10.1080/26941112.2021.2017758",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC10935413/",
+    "https://arxiv.org/abs/2009.14351"
+   ],
+   "confidence": "medium",
+   "notes": "electronic-grade vs detector-grade distinction is in mu*tau, not a clean tau table; polycrystalline: CCD tens-hundreds of um"
+  },
+  "polycrystalline": {
+   "CCD_um": "several tens to several hundred",
+   "src": [
+    "https://www.tandfonline.com/doi/full/10.1080/26941112.2021.2017758"
+   ],
+   "confidence": "medium"
+  },
+  "diffusion": {
+   "exciton_D_RT_cm2_s": 40,
+   "src": [
+    "https://pubmed.ncbi.nlm.nih.gov/22660117/"
+   ],
+   "confidence": "medium"
+  },
+  "surface_recombination_velocity_cm_s": {
+   "value": 250000.0,
+   "src": [
+    "https://arxiv.org/abs/2009.14351"
+   ],
+   "confidence": "low",
+   "notes": "fit parameter of an exciton surface-recombination model in high-purity CVD; surface termination not stated. No direct H- vs O-terminated SRV measurement found"
+  },
+  "pair_creation_energy_eV": {
+   "value": 13.0,
+   "reported": [
+    12.8,
+    13.2,
+    13.6
+   ],
+   "src": [
+    "https://hal.science/hal-04094877v1/document",
+    "https://pubmed.ncbi.nlm.nih.gov/39540811/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8746239/"
+   ],
+   "confidence": "high",
+   "notes": "Shimaoka 2020 quotes 12.8-13.6 eV for charged particles. Klein-type rule eps=2.8Eg+0.5 (used by Maximenko 2019) gives 15.8 eV for diamond - DO NOT use; it overestimates"
+  },
+  "fano_and_resolution": {
+   "best_alpha_resolution": "0.309% (0.225% intrinsic) at 5.486 MeV",
+   "src": [
+    "https://www.tandfonline.com/doi/full/10.1080/26941112.2021.2017758"
+   ]
+  }
+ },
+ "schottky_contacts": {
+  "O_terminated_pinning": {
+   "value_eV": "~1.5 (Fermi level pinned ~Eg/3 above VBM; SBH weakly dependent on metal and O-treatment)",
+   "src": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12656448/"
+   ],
+   "confidence": "medium"
+  },
+  "reported_SBH_eV": [
+   {
+    "device": "field plate SBD",
+    "SBH": 1.65
+   },
+   {
+    "device": "metal guard ring",
+    "SBH": 1.42
+   },
+   {
+    "device": "dual barrier (F-terminated)",
+    "SBH": 2.39
+   },
+   {
+    "device": "O-terminated in dual-barrier GR",
+    "SBH": 2.0
+   },
+   {
+    "device": "F-implant",
+    "SBH": 1.14
+   },
+   {
+    "device": "N-doped layer",
+    "SBH": 1.28
+   },
+   {
+    "device": "beveled mesa",
+    "SBH": 1.52
+   },
+   {
+    "device": "TMBS",
+    "SBH": 1.21
+   },
+   {
+    "device": "SnO2 interlayer",
+    "SBH": 1.84
+   },
+   {
+    "device": "(113) SBD @130C",
+    "SBH": 1.71,
+    "ideality": 1.23
+   }
+  ],
+  "src": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC12656448/"
+  ],
+  "confidence": "medium",
+  "betavoltaic_metal_ranking": {
+   "Pt": "best (~6% EBIC, Voc>1 V)",
+   "Al": "low Voc (~2%) due to defect-lowered barrier",
+   "also_tested": [
+    "Hf",
+    "Au"
+   ],
+   "src": [
+    "https://onlinelibrary.wiley.com/doi/full/10.1002/pssa.201533060"
+   ]
+  },
+  "notes": "Specific Pt/Mo/Ru/Ni-on-O-diamond SBH values (Cañas & Eon 2023, DRM) not accessed - pinning means ~1.2-2.0 eV is the practical range; Voc of Schottky betavoltaics (1-1.85 V) is consistent with this"
+ },
+ "ohmic_contacts_and_series_resistance": {
+  "Ti_on_p_diamond_100": {
+   "rho_c_ohm_cm2": 2.8e-07,
+   "process": "Ti, anneal 420 C 60 min Ar",
+   "src": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8623275/"
+   ],
+   "confidence": "medium"
+  },
+  "laser_graphitised": {
+   "rho_c_ohm_cm2": "~1e-6",
+   "src": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13074107/"
+   ]
+  },
+  "TiPtAu": "rectifying if annealed <800 C, ohmic >800 C; Ti/Au interdiffusion raises rho_c",
+  "src_TiPtAu": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC11278176/"
+  ],
+  "H_terminated_examples_ohm_cm2": {
+   "Au": [
+    0.000543,
+    1e-06
+   ],
+   "Al_Si": [
+    0.02,
+    2.3e-07
+   ],
+   "Au_Ti_700C_H2": 0.00098,
+   "src": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC5610238/"
+   ]
+  },
+  "SBD_Ron_examples_mOhm_cm2": {
+   "values": [
+    1.2,
+    1.31,
+    3.0,
+    3.16,
+    5.6,
+    50,
+    83.4
+   ],
+   "src": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12656448/"
+   ]
+  },
+  "freeze_out": "Shimaoka 2024: pn betavoltaic efficiency collapses below 100 K due to series resistance rise (B 0.37 / P 0.57 eV freeze-out)",
+  "src_freeze": [
+   "https://ui.adsabs.harvard.edu/abs/2024IEDL...45...96S/abstract"
+  ],
+  "confidence": "medium"
+ },
+ "leakage": {
+  "SBD_113_130C": {
+   "J_rev_A_cm2": 1e-08,
+   "src": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12656448/"
+   ]
+  },
+  "SiC_reference_I0": "not diamond",
+  "notes": "Dark saturation current densities for diamond pn diodes (needed for Voc) NOT found in accessible text; back-calculate from Shimaoka 2020 Voc=4.26 V if Isc becomes available. Intrinsic n_i~1e-27 implies diffusion J0 is negligible; real J0 is set by recombination/defects (ideality >1)",
+  "confidence": "low"
+ },
+ "resistivity_ohm_cm": {
+  "intrinsic": ">=1e42",
+  "type_I_IIa": "~1e16",
+  "type_IIb": "1-1e3",
+  "src": [
+   "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html"
+  ]
+ },
+ "isotope_Ni63": {
+  "mean_beta_keV": 17.4,
+  "Emax_keV": 66.9,
+  "half_life_y": "~100 (101.2 commonly quoted)",
+  "specific_activity_pure": {
+   "Bq_g": 2100000000000.0,
+   "mCi_mg": 56
+  },
+  "src": [
+   "https://arxiv.org/abs/1903.09098",
+   "https://pubmed.ncbi.nlm.nih.gov/28407497/"
+  ],
+  "confidence": "high",
+  "decay_power_DERIVED": "1 mCi -> 3.7e7 Bq x 17.4 keV x 1.602e-16 J/keV = 0.103 uW"
+ }
+}
