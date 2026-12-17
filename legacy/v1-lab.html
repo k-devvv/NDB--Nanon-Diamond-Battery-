@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diamond battery lab</title>
+<meta name="claude:search" content="A live 3D lab simulation of a diamond betavoltaic (nuclear diamond) battery. You set the isotope, diamond grade, layer thicknesses and junction voltage, then run Monte Carlo experiments, production batches, an optimiser and an ageing test. It shows beta particle tracks in a glass vacuum chamber, charge collection efficiency, batch yield, the full energy budget and power over decades.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f6,#0b1416);--panel:light-dark(#ffffff,#11211f);--ink:light-dark(#0d1b1e,#e6f1ef);--mute:light-dark(#4c5f62,#9db3b0);--line:light-dark(#d3dddc,#24393a);--lab:#0c1c1f;--labink:#e9f6f4;--acc:#e0115f;--ice:#59c9f0;--warn:#d98a00;--ok:#1a9a6c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:6px}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);max-width:70ch;margin:6px 0 0}
+button,select,input{font:inherit}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--lab);color:var(--labink)}
+.top h1{font-size:clamp(32px,5vw,50px)}
+.top .lede{color:#a9c4c0}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:20px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#17363a,#071012);width:100%;aspect-ratio:4/3;align-self:start}
+@media(min-width:901px){.stage{position:sticky;top:16px}}
+@media(max-width:600px){.stage{aspect-ratio:1/1}}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;font-size:13px;color:#cfe9e5;background:rgba(7,16,18,.7);padding:4px 8px;border-radius:6px;pointer-events:none}
+.legend-in{left:12px;bottom:12px;display:flex;gap:12px;flex-wrap:wrap}
+.legend-in i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#loading{left:12px;top:12px}
+.bench{background:#122a2e;border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.bench label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;color:#cfe3e0}
+.bench label output{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.bench input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ice);height:28px}
+.bench select{grid-column:1/-1;min-height:44px;border-radius:8px;border:1px solid #2f4b4f;background:#0b1b1e;color:#eaf6f4;padding:0 10px;font-size:16px}
+.bench .row{display:flex;gap:10px;align-items:center;font-size:14px;color:#cfe3e0}
+.bench .row input{width:22px;height:22px;accent-color:var(--ice)}
+.bench h3{margin:6px 0 0;font:600 13px "Red Hat Text",sans-serif;color:#8fb2ad}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.acts button{min-height:44px;border-radius:9px;border:1px solid #3a5a5e;background:#183a3f;color:#eaf6f4;font-weight:600;cursor:pointer;padding:6px 10px}
+.acts button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.acts button:focus-visible,.bench select:focus-visible,.bench input:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.acts button:disabled{opacity:.55;cursor:wait}
+#status{font-size:13px;color:#9ec3be;min-height:20px}
+</style>
+<section class="band top">
+ <div class="wrap">
+  <h1>Diamond battery lab</h1>
+  <p class="lede" id="headline">In this simulation, charge collection reaches 97–99% and batch yield clears 97%, but total energy conversion stays below about 22% even in an ideal cell. Set up the cell, then run the experiments.</p>
+  <div class="grid">
+   <div class="stage" id="stage">
+    <canvas id="gl" aria-label="3D vacuum chamber with a diamond battery cell and live beta particle tracks"></canvas>
+    <div class="tag" id="loading">Loading 3D lab…</div>
+    <div class="tag legend-in"><span><i style="background:#59c9f0"></i>charge collected</span><span><i style="background:#ff4d6d"></i>recombined</span><span><i style="background:#8a8f7a"></i>absorbed in source</span><span><i style="background:#f6c344"></i>beta track</span></div>
+   </div>
+   <form class="bench" id="bench" onsubmit="return false">
+    <h3>Source</h3>
+    <label>Isotope<select id="iso"><option value="ni63">Nickel-63 (half-life 100 years)</option><option value="c14">Carbon-14 (half-life 5,700 years)</option></select></label>
+    <label for="ts">Source layer thickness<output id="tsO"></output><input id="ts" type="range" min="0.2" max="10" step="0.1" value="1"></label>
+    <label for="pur">Isotope purity<output id="purO"></output><input id="pur" type="range" min="5" max="100" step="1" value="20"></label>
+    <h3>Diamond converter</h3>
+    <label>Diamond grade<select id="grade"><option value="poly">Polycrystalline</option><option value="elec">Electronic-grade single crystal</option><option value="det" selected>Detector-grade single crystal</option><option value="custom">Custom</option></select></label>
+    <label for="d">Converter thickness<output id="dO"></output><input id="d" type="range" min="2" max="100" step="1" value="8"></label>
+    <label for="W">Depleted (intrinsic) layer<output id="WO"></output><input id="W" type="range" min="0.5" max="100" step="0.1" value="8"></label>
+    <label for="V">Built-in junction voltage<output id="VO"></output><input id="V" type="range" min="0.5" max="5.4" step="0.1" value="4.5"></label>
+    <p style="margin:-4px 0 0;font-size:13px;color:#8fb2ad">Diamond Schottky ≈ 1 V · diamond p-n ≈ 4.5 V · band gap caps it at 5.47 V</p>
+    <label for="tau">Carrier lifetime<output id="tauO"></output><input id="tau" type="range" min="-1.3" max="2.7" step="0.001" value="1.477"></label>
+    <label for="surf">Surface loss depth<output id="surfO"></output><input id="surf" type="range" min="0" max="0.5" step="0.001" value="0.03"></label>
+    <label for="dead">Metal contact thickness<output id="deadO"></output><input id="dead" type="range" min="0" max="200" step="5" value="20"></label>
+    <div class="row"><input id="two" type="checkbox" checked><label for="two" style="display:block">Converters on both sides of the source</label></div>
+    <label for="spec">Collection spec per cell<output id="specO"></output><input id="spec" type="range" min="80" max="99.5" step="0.5" value="97"></label>
+    <label>Judge the spec at<select id="at"><option value="sc">Short circuit (standard definition)</option><option value="mp">Each cell at its maximum-power voltage (stricter)</option></select></label>
+    <div class="acts">
+     <button type="button" class="main" id="bRun">Run experiment</button>
+     <button type="button" id="bBatch">Build 500 cells</button>
+     <button type="button" id="bOpt">Optimise to spec</button>
+     <button type="button" id="bAge">Ageing test</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+   </form>
+  </div>
+ </div>
+</section>
+
+<style>
+.read{background:var(--panel);border-bottom:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi b{display:block;font:700 clamp(28px,4vw,44px)/1.05 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.hit b{color:var(--acc)}
+.kpi small{display:block;font-size:13px;color:var(--mute)}
+</style>
+<section class="band read" aria-label="Live readouts">
+ <div class="wrap kpis">
+  <div class="kpi hit"><b id="kC">–</b><span>Charge collection efficiency</span><small id="kCs"></small></div>
+  <div class="kpi hit"><b id="kY">–</b><span>Batch yield meeting the collection spec</span><small id="kYs">Build 500 cells to measure</small></div>
+  <div class="kpi"><b id="kE">–</b><span>Total efficiency, decay to electricity</span><small id="kEs"></small><small>Ideal-interface upper bound; real cells measure lower</small></div>
+  <div class="kpi"><b id="kP">–</b><span>Power per cm² of cell</span><small id="kPs"></small></div>
+  <div class="kpi"><b id="kV">–</b><span>Open-circuit voltage</span><small id="kVs"></small></div>
+ </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.bud{display:grid;gap:7px;margin-top:12px}
+.bud div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px}
+.bud i{display:block;height:16px;border-radius:4px;background:var(--line)}
+.bud .e i{background:var(--acc)}.bud .r i{background:#ff4d6d}.bud .c i{background:var(--ice)}
+.bud em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums;color:var(--mute)}
+.bud .e em{color:var(--acc);font-weight:600}
+svg.ch{width:100%;height:240px;display:block;margin-top:10px}
+.note{font-size:14px;color:var(--mute)}
+</style>
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>Where the decay energy goes</h2>
+   <p class="note" id="budNote">Share of all decay energy, from the last experiment.</p>
+   <div class="bud" id="bud"></div>
+  </div>
+  <div>
+   <h2>Why collection is high or low</h2>
+   <p class="note">Bars: where electron-hole pairs are created by depth. Line: chance a pair created at that depth is collected. Dashed: edge of the depleted layer.</p>
+   <svg class="ch" id="depth" role="img" aria-label="Pair generation and collection probability by depth"></svg>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="wrap two">
+  <div>
+   <h2 id="batchH">Production batch</h2>
+   <p class="note" id="batchNote">500 cells in 5 lots, with new random lots on every run, so yield swings from batch to batch. Each lot shifts carrier lifetime (×/÷1.35), surface quality (×/÷1.35) and voltage (±4%); each cell adds lifetime ×/÷1.65, surface ×/÷1.57, depleted layer ±10%, voltage ±8% and mobility ±10%. Not varied: layer thicknesses. Shorts and leakage are not counted.</p>
+   <svg class="ch" id="hist" role="img" aria-label="Histogram of charge collection efficiency across the batch"></svg>
+  </div>
+  <div>
+   <h2 id="ageH">Ageing test</h2>
+   <p class="note" id="ageNote">Power over time as the isotope decays and traps build up slowly in the diamond.</p>
+   <svg class="ch" id="age" role="img" aria-label="Electrical power over years"></svg>
+  </div>
+ </div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--acc);font-weight:600}
+</style>
+<section class="band">
+ <div class="wrap">
+  <h2>Lab notebook</h2>
+  <p class="note">Every experiment, batch and optimiser run in this session.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Run</th><th>Isotope</th><th>Diamond</th><th>Collection</th><th>Yield ≥ spec</th><th>Total eff.</th><th>µW/cm²</th></tr></thead><tbody id="log"></tbody></table></div>
+ </div>
+</section>
+
+<style>
+.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;margin-top:14px}
+@media(max-width:800px){.panel{grid-template-columns:minmax(0,1fr)}}
+.panel h3{margin:0 0 4px;font:600 17px "Red Hat Display",sans-serif}
+.panel p{margin:0;font-size:15px;color:var(--mute)}
+.verdict{background:var(--lab);color:var(--labink);border-radius:14px;padding:18px 20px;margin-top:22px}
+.verdict p{margin:0;color:#cfe3e0}
+</style>
+<section class="band" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>Expert review of this simulation</h2>
+  <p class="note">Independent reviewers checked the physics inputs and tried to break the model's claims.</p>
+  <div class="panel" id="experts"></div>
+  <div class="verdict"><h3 style="margin:0 0 6px;font:600 18px 'Red Hat Display',sans-serif">What this proves, and what it doesn't</h3><p id="verdict"></p></div>
+ </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// Diamond betavoltaic Monte Carlo engine (first-order model). Shared by node tests and the page.
+(function (root) {
+  const MEC2 = 511.0, ALPHA = 1 / 137.036, KT = 0.025852, Q = 1.602176634e-19, YR = 3.15576e7, NA = 6.02214076e23;
+  const ISO = {
+    ni63: { name: 'Nickel-63', Q: 66.945, Z: 29, half: 100.1, A: 63, rho: 8.9, src: 'Ni metal', rk: 1.6, back: 0.3 },
+    c14:  { name: 'Carbon-14', Q: 156.48, Z: 7,  half: 5700, A: 14, rho: 3.51, src: 'C-14 diamond', rk: 1.0, back: 0.06 },
+  };
+  // Katz-Penfold CSDA-like range, mg/cm^2, E in keV
+  function rangeMg(EkeV) { const E = Math.max(EkeV, 0.05) / 1000; return 412 * Math.pow(E, 1.265 - 0.0954 * Math.log(E)); }
+  function rangeCm(EkeV, rho) { return rangeMg(EkeV) / 1000 / rho; }
+  // table for inverting range -> energy
+  const ET = [], RT = [];
+  for (let i = 0; i <= 400; i++) { const e = 0.05 * Math.pow(250 / 0.05, i / 400); ET.push(e); RT.push(rangeMg(e)); }
+  function energyFromRangeMg(r) {
+    if (r <= RT[0]) return 0;
+    let lo = 0, hi = RT.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (RT[m] < r) lo = m; else hi = m; }
+    const f = (r - RT[lo]) / (RT[hi] - RT[lo]); return ET[lo] + f * (ET[hi] - ET[lo]);
+  }
+  // beta spectrum (allowed shape with nonrelativistic Fermi function)
+  function spectrumPdf(iso, E) {
+    if (E <= 0 || E >= iso.Q) return 0;
+    const W = E + MEC2, pc = Math.sqrt(E * E + 2 * E * MEC2), beta = pc / W;
+    const eta = iso.Z * ALPHA / beta, F = 2 * Math.PI * eta / (1 - Math.exp(-2 * Math.PI * eta));
+    return F * pc * W * (iso.Q - E) * (iso.Q - E);
+  }
+  const CDF = {};
+  function buildCdf(key) {
+    const iso = ISO[key], n = 2000, xs = [], cs = []; let s = 0, m = 0;
+    for (let i = 0; i <= n; i++) { const E = iso.Q * i / n; const p = spectrumPdf(iso, E); s += p; m += p * E; xs.push(E); cs.push(s); }
+    for (let i = 0; i <= n; i++) cs[i] /= s;
+    CDF[key] = { xs, cs, mean: m / s };
+  }
+  Object.keys(ISO).forEach(buildCdf);
+  function sampleE(key, rnd) {
+    const { xs, cs } = CDF[key], u = rnd();
+    let lo = 0, hi = cs.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cs[m] < u) lo = m; else hi = m; }
+    return xs[hi];
+  }
+  function mulberry(seed) { let a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function specificActivity(iso) { return Math.log(2) / (iso.half * YR) * NA / iso.A; } // Bq per g of pure isotope
+
+  // Monte Carlo transport: returns depth-resolved deposition histogram in the converter and loss budget
+  const NB = 120;
+  function transport(p, N, seed, onTrack) {
+    const iso = ISO[p.iso], rnd = mulberry(seed || 1), ts = p.ts * 1e-4, d = p.d * 1e-4;
+    const dz = d / NB, hist = new Float64Array(NB);
+    let Edecay = 0, Eself = 0, Ewrong = 0, Eback = 0, Edead = 0, Epunch = 0, Edep = 0;
+    const rhoDead = 4.5, dead = (p.dead || 0) * 1e-7; // Ti-like contact, nm -> cm
+    for (let k = 0; k < N; k++) {
+      const E0 = sampleE(p.iso, rnd); Edecay += E0;
+      const z = rnd() * ts, mu = 2 * rnd() - 1;
+      const amu = Math.max(Math.abs(mu), 1e-3);
+      const up = mu > 0, path = (up ? ts - z : z) / amu;
+      let rem = rangeMg(E0) * iso.rk - path * iso.rho * 1000;
+      let goUp = up;
+      if (!p.two && !up && rem > 0 && rnd() < iso.back) { // reflected by the substrate under the source
+        const keep = 0.6; rem = rangeMg(energyFromRangeMg(rem / iso.rk) * keep) * iso.rk - ts / amu * iso.rho * 1000; goUp = true;
+      }
+      const tr = onTrack && k < 400 ? { z: z / ts, mu, E0, fate: '', depth: 0 } : null;
+      if (rem <= 0) { Eself += E0; if (tr) { tr.fate = 'self'; onTrack(tr); } continue; }
+      let E = energyFromRangeMg(rem / iso.rk);
+      Eself += E0 - E;
+      if (!p.two && !goUp) { Ewrong += E; if (tr) { tr.fate = 'escape'; onTrack(tr); } continue; }
+      // dead contact layer
+      if (dead > 0) { const r2 = rangeMg(E) - dead / amu * rhoDead * 1000; const E2 = r2 > 0 ? energyFromRangeMg(r2) : 0; Edead += E - E2; E = E2; if (E <= 0) continue; }
+      // backscatter from diamond (low Z): energy-dependent small coefficient
+      const eta = p.bs != null ? p.bs : 0.06;
+      if (rnd() < eta) { const keep = 0.35; Eback += E * (1 - keep); E *= keep; }
+      // deposit along path with direction randomisation: projected depth factor
+      const R = rangeCm(E, 3.51), proj = Math.max(amu, 0.25) * 0.62, steps = 30;
+      let Eprev = E; const Rmg = rangeMg(E);
+      for (let s = 1; s <= steps; s++) {
+        const frac = s / steps, Enext = energyFromRangeMg(Rmg * (1 - frac));
+        const dE = Eprev - Enext, x = R * (frac - 0.5 / steps) * proj;
+        if (x >= d) { Epunch += Eprev; Eprev = 0; break; }
+        hist[Math.min(NB - 1, Math.floor(x / dz))] += dE; Edep += dE; Eprev = Enext;
+      }
+      if (tr) { tr.fate = 'in'; tr.depth = Math.min(1, R * proj / d); tr.E = E; onTrack(tr); }
+    }
+    return { hist, dz, N, Edecay, Eself, Ewrong, Eback, Edead, Epunch, Edep, meanE: Edecay / N };
+  }
+
+  // collection probability at depth x (cm) for drift region W and field-free region beyond
+  // surface: carriers made within ~s of the entrance contact can recombine at interface states.
+  // Averaged over a depth interval [x0,x1] so thin loss layers are not missed by coarse bins.
+  function surfAvg(x0, x1, p) {
+    const s = (p.surf != null ? p.surf : 0.05) * 1e-4; if (s <= 0) return 1;
+    return 1 - 0.9 * s * (Math.exp(-x0 / s) - Math.exp(-x1 / s)) / (x1 - x0);
+  }
+  function collectProb(x, p) {
+    const s = (p.surf != null ? p.surf : 0.05) * 1e-4, sf = s > 0 ? 1 - 0.9 * Math.exp(-x / s) : 1;
+    return bulkProb(x, p) * sf;
+  }
+  function bulkProb(x, p) {
+    const W = p.W * 1e-4, Vop = p.VopFrac != null ? p.VopFrac * p.V : (p.Vop || 0), E = Math.max(p.V - Vop, 1e-3) / W, tau = p.tau * 1e-9;
+    const le = p.mue * tau * E, lh = p.muh * tau * E;
+    if (x <= W) {
+      const a = le / W * (1 - Math.exp(-(W - x) / le)), b = lh / W * (1 - Math.exp(-x / lh));
+      return Math.min(1, a + b);
+    }
+    const D = Math.min(p.mue, p.muh) * KT, L = Math.sqrt(D * tau);
+    return bulkProb(W, p) * Math.exp(-(x - W) / L);
+  }
+
+  function cceAt(p, tr, Vop) {
+    const q = Vop ? Object.assign({}, p, { Vop, VopFrac: null }) : p; let gen = 0, col = 0;
+    for (let i = 0; i < NB; i++) { const g = tr.hist[i]; if (!g) continue; gen += g; col += g * bulkProb((i + 0.5) * tr.dz, q) * surfAvg(i * tr.dz, (i + 1) * tr.dz, q); }
+    return gen > 0 ? col / gen : 0;
+  }
+  // I-V from field-dependent collection at operating voltage + a wide-gap diode
+  function evaluate(p, tr) {
+    const cce = cceAt(p, tr, 0), iso = ISO[p.iso];
+    const act = specificActivity(iso) * iso.rho * (p.ts * 1e-4) * p.purity * (p.actScale || 1); // Bq per cm^2
+    const Pdec = act * tr.meanE * 1e3 * Q;
+    const pairsPerDecay = (tr.Edep / tr.N) * 1e3 / 13.0, Ig = act * pairsPerDecay * Q; // generated-pair current
+    const n = 2.0, vt = n * KT, Vbi = p.V, lnI0 = Math.log(1e-8) - 0.95 * Vbi / vt;
+    let Pm = 0, Vm = 0, Voc = 0, prevI = Ig * cce, Isc = Ig * cce;
+    const steps = 160;
+    for (let k = 1; k <= steps; k++) {
+      const V = Vbi * k / steps, c = cceAt(p, tr, V), I = Ig * c - Math.exp(lnI0 + V / vt) + Math.exp(lnI0);
+      if (I <= 0) { const V0 = Vbi * (k - 1) / steps; Voc = V0 + (Vbi / steps) * prevI / (prevI - I); break; }
+      if (I * V > Pm) { Pm = I * V; Vm = V; }
+      prevI = I; Voc = V;
+    }
+    const FF = Isc > 0 && Voc > 0 ? Pm / (Isc * Voc) : 0;
+    const pitch = (p.ts + (p.two ? 2 : 1) * p.d) * 1e-4, Pabs = act * (tr.Edep / tr.N) * 1e3 * Q;
+    return {
+      cce, cceOp: cceAt(p, tr, Vm), Isc, Voc, FF, Pel: Pm, Vm, Pdec, eff: Pdec > 0 ? Pm / Pdec : 0, pdens: Pm / pitch,
+      dep: tr.Edep / tr.Edecay, self: tr.Eself / tr.Edecay, wrong: tr.Ewrong / tr.Edecay,
+      back: tr.Eback / tr.Edecay, deadL: tr.Edead / tr.Edecay, punch: tr.Epunch / tr.Edecay, act, pairsPerDecay,
+      devEff: Pabs > 0 ? Pm / Pabs : 0
+    };
+  }
+
+  function gauss(rnd) { let u = 0, v = 0; while (u === 0) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  // production batch: 5 lots, each with its own shift, then cell-to-cell scatter inside the lot
+  const VARY = { tau: 0.5, W: 0.1, V: 0.08, surf: 0.45, mu: 0.1, lotTau: 0.3, lotSurf: 0.3, lotV: 0.04 };
+  function batch(p, tr, n, spec, seed, vary) {
+    const rnd = mulberry(seed || 7), v = vary || VARY, out = [], lots = 5, s0 = p.surf != null ? p.surf : 0.05;
+    for (let L = 0; L < lots; L++) {
+      const lt = Math.exp(v.lotTau * gauss(rnd)), ls = Math.exp(v.lotSurf * gauss(rnd)), lv = 1 + v.lotV * gauss(rnd);
+      for (let i = 0; i < n / lots; i++) {
+        const q = Object.assign({}, p), m = 1 + v.mu * gauss(rnd);
+        q.tau = p.tau * lt * Math.exp(v.tau * gauss(rnd));
+        q.surf = Math.max(0, s0 * ls * Math.exp(v.surf * gauss(rnd)));
+        q.W = Math.min(p.d, Math.max(0.2, p.W * (1 + v.W * gauss(rnd))));
+        q.V = Math.max(0.2, p.V * lv * (1 + v.V * gauss(rnd)));
+        q.mue = p.mue * Math.max(0.3, m); q.muh = p.muh * Math.max(0.3, m);
+        out.push(cceAt(q, tr, 0));
+      }
+    }
+    out.sort((a, b) => a - b); const N = out.length;
+    const pass = out.filter(c => c >= spec).length;
+    return { yield: pass / N, p10: out[Math.floor(N * 0.1)], med: out[Math.floor(N / 2)], min: out[0], all: out };
+  }
+
+  // ageing: activity decays; trapping centres accumulate slowly (k per year), contacts drift
+  function age(p, tr, years, damage) {
+    const iso = ISO[p.iso], k = damage != null ? damage : 0.002, pts = [];
+    for (let i = 0; i <= 40; i++) {
+      const y = years * i / 40, q = Object.assign({}, p, { tau: p.tau / (1 + k * y), actScale: Math.pow(2, -y / iso.half) });
+      const r = evaluate(q, tr); pts.push({ y, P: r.Pel, cce: r.cce });
+    }
+    return pts;
+  }
+
+  root.BV = { VARY, ISO, CDF, rangeCm, transport, evaluate, cceAt, collectProb, batch, age, specificActivity, mulberry, NB };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const GR = {
+  poly: { mue: 600, muh: 400, tau: 0.3, surf: 0.5, label: 'Polycrystalline' },
+  elec: { mue: 1800, muh: 1500, tau: 3, surf: 0.2, label: 'Electronic-grade SC' },
+  det: { mue: 2400, muh: 2100, tau: 30, surf: 0.03, label: 'Detector-grade SC' },
+};
+const atMp = () => $('at').value === 'mp';
+const judged = r => atMp() ? r.cceOp : r.cce;
+const S = { tr: null, res: null, trKey: '', tracks: [], batch: null, ageing: null, runs: 0, mu: { mue: 2400, muh: 2100 } };
+const fmt = (x, n = 1) => Number.isFinite(x) ? x.toFixed(n) : '–';
+const pct = (x, n = 1) => fmt(x * 100, n) + '%';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function params() {
+  const g = $('grade').value, d = +$('d').value;
+  const mu = g === 'custom' ? S.mu : GR[g];
+  return {
+    iso: $('iso').value, ts: +$('ts').value, purity: +$('pur').value / 100, d,
+    W: Math.min(+$('W').value, d), V: +$('V').value, tau: Math.pow(10, +$('tau').value),
+    surf: +$('surf').value, dead: +$('dead').value, two: $('two').checked,
+    mue: mu.mue, muh: mu.muh, grade: g
+  };
+}
+function labels() {
+  const p = params();
+  $('tsO').textContent = fmt(p.ts) + ' µm'; $('purO').textContent = $('pur').value + '%';
+  $('dO').textContent = p.d + ' µm'; $('WO').textContent = fmt(+$('W').value) + ' µm' + (+$('W').value > p.d ? ' (capped)' : '');
+  $('VO').textContent = fmt(p.V) + ' V'; $('tauO').textContent = (p.tau < 1 ? fmt(p.tau, 2) : fmt(p.tau, p.tau < 10 ? 1 : 0)) + ' ns';
+  $('surfO').textContent = fmt(p.surf * 1000, 0) + ' nm'; $('deadO').textContent = p.dead + ' nm'; $('specO').textContent = fmt(+$('spec').value) + '%';
+}
+function setGrade(g) {
+  if (!GR[g]) return; const v = GR[g]; S.mu = { mue: v.mue, muh: v.muh };
+  $('tau').value = Math.log10(v.tau).toFixed(2); $('surf').value = v.surf;
+}
+function transportFor(p, force) {
+  const key = [p.iso, p.ts, p.d, p.two, p.dead].join('|');
+  if (!force && key === S.trKey && S.tr) return S.tr;
+  S.tracks = [];
+  S.tr = BV.transport(p, 20000, 17, t => S.tracks.push(t));
+  S.trKey = key; return S.tr;
+}
+function compute(force) {
+  labels(); const p = params(), tr = transportFor(p, force);
+  S.res = BV.evaluate(p, tr); S.p = p; render();
+  return S.res;
+}
+function render() {
+  const r = S.res, p = S.p, spec = +$('spec').value / 100;
+  const c = judged(r); $('kC').textContent = pct(c, 2);
+  $('kCs').textContent = (c >= spec ? 'Meets' : 'Below') + ' the ' + fmt(spec * 100) + '% spec · ' + (atMp() ? 'short circuit ' + pct(r.cce, 2) : 'at max power ' + pct(r.cceOp, 2));
+  $('kE').textContent = pct(r.eff, 2); $('kEs').textContent = 'Device alone: ' + pct(r.devEff, 1) + ' of absorbed energy';
+  $('kP').textContent = fmt(r.Pel * 1e6, 3) + ' µW'; $('kPs').textContent = fmt(r.pdens * 1e6, 1) + ' µW per cm³ of stack';
+  $('kV').textContent = fmt(r.Voc, 2) + ' V'; $('kVs').textContent = 'Fill factor ' + fmt(r.FF, 2) + ' · diode set to reach 95% of built-in voltage';
+  const rows = [
+    ['Absorbed inside the source', r.self, ''], ['Left the wrong face', r.wrong, ''], ['Lost in metal contact', r.deadL, ''],
+    ['Backscattered out', r.back, ''], ['Passed through the diamond', r.punch, ''],
+    ['Pairs recombined', r.dep * (1 - r.cce), 'r'], ['Pair creation and junction heat', Math.max(0, r.dep * r.cce - r.eff), 'c'],
+    ['Became electricity', r.eff, 'e']
+  ];
+  $('bud').innerHTML = rows.map(([n, v, c]) => `<div class="${c}"><span>${n}</span><i style="width:${Math.max(0.4, v * 100).toFixed(2)}%"></i><em>${pct(v, 1)}</em></div>`).join('');
+  drawDepth();
+}
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function svgBase(svg) { const w = svg.clientWidth || 600, h = svg.clientHeight || 240; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); return [w, h]; }
+function drawDepth() {
+  const svg = $('depth'); if (!S.tr) return; const [w, h] = svgBase(svg), p = S.p, tr = S.tr;
+  const L = 44, R = 12, T = 12, B = 34, iw = w - L - R, ih = h - T - B, mx = Math.max(...tr.hist) || 1;
+  let s = '';
+  const bw = iw / BV.NB;
+  tr.hist.forEach((v, i) => { const bh = v / mx * ih; s += `<rect x="${L + i * bw}" y="${T + ih - bh}" width="${Math.max(1, bw - 0.5)}" height="${bh}" fill="var(--ice)" opacity=".55"/>`; });
+  let path = '';
+  for (let i = 0; i <= 100; i++) { const x = i / 100 * p.d * 1e-4, pr = BV.collectProb(x, p); path += (i ? 'L' : 'M') + (L + i / 100 * iw).toFixed(1) + ' ' + (T + ih - pr * ih).toFixed(1); }
+  s += `<path d="${path}" fill="none" stroke="var(--acc)" stroke-width="2.2"/>`;
+  const wx = L + Math.min(1, p.W / p.d) * iw;
+  s += `<line x1="${wx}" x2="${wx}" y1="${T}" y2="${T + ih}" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
+  s += `<line x1="${L}" x2="${L + iw}" y1="${T + ih}" y2="${T + ih}" stroke="var(--line)"/>`;
+  [0, 0.5, 1].forEach(f => { s += `<text x="${L - 6}" y="${T + ih - f * ih + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${f * 100}%</text>`; });
+  [0, 0.25, 0.5, 0.75, 1].forEach(f => { s += `<text x="${L + f * iw}" y="${h - 12}" text-anchor="${f === 0 ? 'start' : f === 1 ? 'end' : 'middle'}" font-size="12" fill="var(--mute)">${fmt(f * p.d, p.d < 10 ? 1 : 0)} µm</text>`; });
+  s += `<text x="${L + 6}" y="${T + 14}" font-size="12" fill="var(--acc)">collection chance</text>`;
+  svg.innerHTML = s;
+}
+function drawHist() {
+  const svg = $('hist'), b = S.batch; if (!b) { svg.innerHTML = `<text x="12" y="40" font-size="14" fill="var(--mute)">Press “Build 500 cells” to run a production batch.</text>`; svgBase(svg); return; }
+  const [w, h] = svgBase(svg), L = 34, R = 12, T = 12, B = 34, iw = w - L - R, ih = h - T - B, spec = b.spec;
+  const lo = Math.min(b.min, spec - 0.01), hi = 1, nb = 40, bins = new Array(nb).fill(0);
+  b.all.forEach(c => { bins[Math.min(nb - 1, Math.floor((c - lo) / (hi - lo) * nb))]++; });
+  const mx = Math.max(...bins), bw = iw / nb; let s = '';
+  bins.forEach((v, i) => { const x0 = lo + (i / nb) * (hi - lo), bh = v / mx * ih; s += `<rect x="${L + i * bw}" y="${T + ih - bh}" width="${Math.max(1, bw - 1)}" height="${bh}" fill="${x0 + (hi - lo) / nb > spec ? 'var(--ice)' : 'var(--acc)'}"/>`; });
+  const sx = L + (spec - lo) / (hi - lo) * iw;
+  s += `<line x1="${sx}" x2="${sx}" y1="${T}" y2="${T + ih}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${sx - 6}" y="${T + 12}" text-anchor="end" font-size="12" fill="var(--ink)">spec ${fmt(spec * 100)}%</text>`;
+  s += `<line x1="${L}" x2="${L + iw}" y1="${T + ih}" y2="${T + ih}" stroke="var(--line)"/>`;
+  [lo, (lo + hi) / 2, hi].forEach((v, i) => { s += `<text x="${L + (v - lo) / (hi - lo) * iw}" y="${h - 12}" text-anchor="${['start', 'middle', 'end'][i]}" font-size="12" fill="var(--mute)">${fmt(v * 100, 1)}%</text>`; });
+  svg.innerHTML = s;
+}
+function drawAge() {
+  const svg = $('age'), a = S.ageing; if (!a) { svg.innerHTML = `<text x="12" y="40" font-size="14" fill="var(--mute)">Press “Ageing test” to age the cell.</text>`; svgBase(svg); return; }
+  const [w, h] = svgBase(svg), L = 52, R = 14, T = 14, B = 34, iw = w - L - R, ih = h - T - B, Y = a.at(-1).y, P0 = a[0].P;
+  let d = ''; a.forEach((q, i) => { d += (i ? 'L' : 'M') + (L + q.y / Y * iw).toFixed(1) + ' ' + (T + ih - q.P / P0 * ih).toFixed(1); });
+  let s = `<path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.4"/>`;
+  [0, 0.5, 1].forEach(f => { s += `<line x1="${L}" x2="${L + iw}" y1="${T + ih - f * ih}" y2="${T + ih - f * ih}" stroke="var(--line)"/><text x="${L - 6}" y="${T + ih - f * ih + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${f * 100}%</text>`; });
+  [0, 0.5, 1].forEach((f, i) => { s += `<text x="${L + f * iw}" y="${h - 12}" text-anchor="${['start', 'middle', 'end'][i]}" font-size="12" fill="var(--mute)">${Math.round(f * Y)} yr</text>`; });
+  const last = a.at(-1); s += `<text x="${L + iw - 4}" y="${T + 16}" text-anchor="end" font-size="13" font-weight="600" fill="var(--acc)">${pct(last.P / P0, 0)} of day-one power at ${Y} years</text>`;
+  svg.innerHTML = s;
+}
+function log(kind, r, y) {
+  S.runs++; const p = S.p;
+  const tr = document.createElement('tr');
+  const spec = +$('spec').value / 100;
+  const cells = [S.runs, kind, BV.ISO[p.iso].name, p.grade === 'custom' ? 'Custom' : GR[p.grade].label, pct(judged(r), 2) + (atMp() ? ' (max power)' : ''), y == null ? '–' : pct(y, 1), pct(r.eff, 2), fmt(r.Pel * 1e6, 3)];
+  cells.forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (i === 4) td.className = judged(r) >= spec ? 'pass' : 'fail'; if (i === 5 && y != null) td.className = y >= 0.97 ? 'pass' : 'fail'; tr.appendChild(td); });
+  $('log').prepend(tr);
+}
+const wait = () => new Promise(r => setTimeout(r, 0));
+function busy(on, msg) { ['bRun', 'bBatch', 'bOpt', 'bAge'].forEach(id => $(id).disabled = on); $('status').textContent = msg || ''; }
+
+async function runExp() { busy(true, 'Running 20,000 decays…'); await wait(); const r = compute(true); log('Experiment', r, null); busy(false, 'Experiment done: ' + pct(r.cce, 2) + ' collection.'); }
+async function runBatch() {
+  busy(true, 'Building 500 cells with process scatter…'); await wait(); compute();
+  const spec = +$('spec').value / 100, b = BV.batch(atMp() ? Object.assign({}, S.p, { VopFrac: S.res.Vm / S.p.V }) : S.p, S.tr, 500, spec, 101 + S.runs); b.spec = spec; S.batch = b;
+  $('kY').textContent = pct(b.yield, 1); $('kYs').textContent = 'Worst cell ' + pct(b.min, 2) + ' · median ' + pct(b.med, 2);
+  $('batchH').textContent = pct(b.yield, 1) + ' of cells meet the ' + fmt(spec * 100) + '% spec' + (atMp() ? ' at max power' : '');
+  drawHist(); log('Batch of 500', S.res, b.yield); busy(false, 'Batch done.');
+}
+async function runAge() {
+  busy(true, 'Ageing…'); await wait(); compute(); const yrs = 100;
+  S.ageing = BV.age(S.p, S.tr, yrs, 0.002); const last = S.ageing.at(-1);
+  $('ageH').textContent = 'After ' + yrs + ' years: ' + pct(last.P / S.ageing[0].P, 0) + ' of day-one power';
+  $('ageNote').textContent = 'Isotope decay (half-life ' + BV.ISO[S.p.iso].half.toLocaleString() + ' years) plus an assumed 0.2% per year rise in diamond traps. Collection after ' + yrs + ' years: ' + pct(last.cce, 2) + '.' + (S.p.iso === 'c14' ? ' Not modelled: each C-14 decay turns a carbon atom into nitrogen, adding defects in a C-14 diamond source.' : '');
+  drawAge(); busy(false, 'Ageing test done.');
+}
+async function runOpt() {
+  const spec = +$('spec').value / 100, p0 = params(), iso = p0.iso, mp = atMp(), target = 0.97;
+  busy(true, 'Optimiser starting…'); await wait();
+  const tsL = iso === 'ni63' ? [0.5, 1, 2] : [1, 2, 3, 5], dL = iso === 'ni63' ? [4, 6, 8, 12, 20] : [10, 15, 20, 30, 40], VL = [1.2, 2.5, 3.5, 4.5];
+  const cands = []; let n = 0; const total = tsL.length * dL.length;
+  for (const ts of tsL) for (const d of dL) {
+    n++; $('status').textContent = `Searching: geometry ${n} of ${total} (96 recipes each)…`; await wait();
+    const base = Object.assign({}, p0, { ts, d, mue: GR.det.mue, muh: GR.det.muh });
+    const tr = BV.transport(base, 8000, 23);
+    for (const tau of [30, 50]) for (const surf of [0.03, 0.015, 0.01, 0.005]) for (const V of VL) for (const Wf of [0.6, 0.8, 1]) {
+      const q = Object.assign({}, base, { V, W: +(d * Wf).toFixed(1), tau, surf }), r = BV.evaluate(q, tr);
+      const b = BV.batch(mp ? Object.assign({}, q, { VopFrac: r.Vm / q.V }) : q, tr, 300, spec, 5);
+      const cost = (tau === 50 ? 1.15 : 1) * ({ 0.03: 1, 0.015: 1.05, 0.01: 1.1, 0.005: 1.2 })[surf];
+      cands.push({ q, y: b.yield, score: b.yield >= 0.985 ? r.Pel / cost : -1 + b.yield });
+    }
+  }
+  cands.sort((a, b) => b.score - a.score);
+  let pick = null, conf = null;
+  for (let i = 0; i < 10 && i < cands.length; i++) {
+    $('status').textContent = `Confirming candidate ${i + 1} on 10,000 fresh cells in 100 lots…`; await wait();
+    const q = cands[i].q, tr = BV.transport(q, 20000, 99), r = BV.evaluate(q, tr), ys = [];
+    for (let k = 0; k < 20; k++) ys.push(BV.batch(mp ? Object.assign({}, q, { VopFrac: r.Vm / q.V }) : q, tr, 500, spec, 5000 + k).yield);
+    const mean = ys.reduce((a, b) => a + b, 0) / ys.length, lo = Math.min(...ys);
+    if (!conf || mean > conf.mean) conf = { mean, lo, q };
+    if (mean >= target) { conf = { mean, lo, q }; pick = q; break; }
+  }
+  const q = pick || conf.q;
+  $('grade').value = 'custom'; S.mu = { mue: GR.det.mue, muh: GR.det.muh };
+  $('ts').value = q.ts; $('d').value = q.d; $('W').value = q.W; $('V').value = q.V;
+  $('tau').value = Math.log10(q.tau).toFixed(3); $('surf').value = q.surf;
+  compute(true); log(pick ? 'Optimised design' : 'Closest design (failed)', S.res, null);
+  await runBatch();
+  $('status').textContent = (pick ? 'Confirmed: ' : 'No design reached 97% expected yield. Closest: ') +
+    `${fmt(q.ts)} µm source, ${q.d} µm diamond (${fmt(q.W)} µm depleted), ${fmt(q.V)} V, ${fmt(q.tau, 0)} ns lifetime, ${fmt(q.surf * 1000, 0)} nm surface loss. Expected yield ${pct(conf.mean, 1)} over 10,000 fresh cells; worst batch of 500 ${pct(conf.lo, 1)}.`;
+}
+
+// Expert panel text
+const EXPERTS = [
+  ['Nuclear physicist', 'Beta spectra include the Fermi correction (Ni-63 mean 17.5 keV, C-14 49.4 keV). Escape from a thick Ni-63 layer saturates near 2.3 µW/cm² per face, matching published measurements once substrate backscatter is removed.'],
+  ['Diamond materials engineer', 'Ni-63 deposits its energy within about 1 µm, so its yield is set almost entirely by surface passivation: it needs surface losses confined to about 5 nm. C-14 reaches 20–40 µm deep, so bulk lifetime matters too. Polycrystalline diamond fails either way.'],
+  ['Device engineer', 'Voltage comes from the built-in field at the operating point, so collection drops as the cell nears open circuit. The diode is set to reach 95% of the built-in voltage, so the 4.3–4.4 V for a p-n junction is an assumption that happens to match the best published cell (4.26 V), not an independent check.'],
+  ['Production engineer', 'Designs are scored on one set of random cells, then confirmed on 10,000 fresh cells in 100 lots. A design passes only if its expected yield there is 97% or more. Single 500-cell batches still swing by several points because lot shifts dominate.'],
+  ['Physics reviewer (independent)', 'Checked inputs against literature. Flagged that the model’s fill factor (about 0.9) runs above the best measured diamond cell (0.85), and that no cell with a real isotope source has reached these total efficiencies.'],
+  ['Red-team reviewer (independent)', 'Found the surface loss was under-counted, an earlier C-14 result came from seed luck, the voltage could exceed diamond’s band gap, and C-14 collection fell to about 94% at the operating voltage. All are fixed; passing C-14 at the operating voltage now needs a 50 ns lifetime, the top of published values.'],
+];
+$('experts').innerHTML = EXPERTS.map(([h, t]) => `<div><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('');
+$('verdict').textContent = 'With every red-team fix in place, the optimiser confirms designs with 98.9–100% expected yield at a 97% collection spec, for both isotopes and both ways of judging it. Every passing design leans on assumptions no lab has confirmed: surface losses confined to about 5 nm, and for carbon-14 at the operating voltage, a 50 ns carrier lifetime at the top of published values. Single 500-cell batches can still dip to about 94%. So this shows 97–99% is physically plausible, not that it works without fail: only fabricated cells measured by an independent lab can prove it. Total energy conversion stays below about 22% in every setting.';
+
+// controls
+['ts', 'pur', 'd', 'W', 'V', 'tau', 'surf', 'dead', 'spec'].forEach(id => $(id).addEventListener('input', () => { if (['tau', 'surf'].includes(id) && $('grade').value !== 'custom') $('grade').value = 'custom'; clearTimeout(S.t); S.t = setTimeout(() => compute(), 120); labels(); }));
+$('two').addEventListener('change', () => compute(true));
+$('at').addEventListener('change', () => compute());
+$('grade').addEventListener('change', () => { setGrade($('grade').value); compute(); });
+$('iso').addEventListener('change', () => { if ($('iso').value === 'c14') { $('ts').value = 3; $('pur').value = 100; $('d').value = 40; $('W').value = 40; } else { $('ts').value = 1; $('pur').value = 20; $('d').value = 8; $('W').value = 8; } compute(true); });
+$('bRun').addEventListener('click', runExp); $('bBatch').addEventListener('click', runBatch);
+$('bOpt').addEventListener('click', runOpt); $('bAge').addEventListener('click', runAge);
+const ro = new ResizeObserver(() => { drawDepth(); drawHist(); drawAge(); }); ro.observe(document.body);
+
+compute(true); drawHist(); drawAge();
+
+// ---------- 3D lab ----------
+function lab() {
+  if (!window.THREE) { $('loading').textContent = '3D view unavailable; all numbers still work.'; return; }
+  $('loading').remove();
+  const canvas = $('gl'), stage = $('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(38, 4 / 3, 0.1, 100); cam.position.set(6.2, 4.4, 7.2);
+  const ctl = new THREE.OrbitControls(cam, canvas); ctl.target.set(0, 0.6, 0); ctl.enableDamping = true; ctl.minDistance = 4; ctl.maxDistance = 16;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ctl.autoRotate = !still; ctl.autoRotateSpeed = 0.6;
+  scene.add(new THREE.HemisphereLight(0xcff6ff, 0x0b1a1c, 0.8));
+  const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(4, 8, 5); scene.add(key);
+  // chamber
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 0.35, 64), new THREE.MeshStandardMaterial({ color: 0x3b4d50, metalness: 0.7, roughness: 0.35 }));
+  base.position.y = -1.2; scene.add(base);
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.1, 4.6, 64, 1, true), new THREE.MeshPhongMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.08, side: THREE.DoubleSide, shininess: 90 }));
+  glass.position.y = 1.2; scene.add(glass);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(3.1, 0.06, 12, 64), new THREE.MeshStandardMaterial({ color: 0x6b8286, metalness: 0.8, roughness: 0.3 }));
+  rim.rotation.x = Math.PI / 2; rim.position.y = 3.5; scene.add(rim);
+  const pedestal = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 2.6), new THREE.MeshStandardMaterial({ color: 0x24363a, metalness: 0.4, roughness: 0.6 }));
+  pedestal.position.y = -0.8; scene.add(pedestal);
+  // cell
+  const cell = new THREE.Group(); scene.add(cell);
+  const dia = new THREE.MeshPhongMaterial({ color: 0xc9f4ff, transparent: true, opacity: 0.32, shininess: 120, specular: 0xffffff });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd4a640, metalness: 0.9, roughness: 0.25 });
+  const top = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1, 2.2), dia), bot = top.clone();
+  const srcMat = new THREE.MeshStandardMaterial({ color: 0x9aa39a, metalness: 0.6, roughness: 0.4, emissive: 0x2a3a10, emissiveIntensity: 0.6 });
+  const src = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 2.2), srcMat);
+  const cTop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.04, 2.2), gold), cBot = cTop.clone();
+  [top, bot, src, cTop, cBot].forEach(m => cell.add(m));
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.5 });
+  const eTop = new THREE.LineSegments(new THREE.EdgesGeometry(top.geometry), edgeMat), eBot = eTop.clone(); top.add(eTop); bot.add(eBot);
+  // depletion layer ghost
+  const depMat = new THREE.MeshBasicMaterial({ color: 0x59c9f0, transparent: true, opacity: 0.12 });
+  const depT = new THREE.Mesh(new THREE.BoxGeometry(2.21, 1, 2.21), depMat), depB = depT.clone(); cell.add(depT); cell.add(depB);
+  // wires to meter
+  const meter = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.6, 0.25), new THREE.MeshStandardMaterial({ color: 0x1a2a2d, metalness: 0.3, roughness: 0.5 }));
+  meter.position.set(-2.3, -0.2, 0.9); scene.add(meter);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.38), new THREE.MeshBasicMaterial({ color: 0xe0115f })); screen.position.set(0, 0.02, 0.13); meter.add(screen);
+  const wire = (a, b) => { const c = new THREE.CatmullRomCurve3([a, new THREE.Vector3((a.x + b.x) / 2, Math.max(a.y, b.y) + 0.6, (a.z + b.z) / 2), b]); scene.add(new THREE.Mesh(new THREE.TubeGeometry(c, 30, 0.025, 8), new THREE.MeshStandardMaterial({ color: 0xc0392b }))); };
+  let H = { s: 0.12, d: 1 };
+  function layout() {
+    const p = S.p, sh = Math.max(0.06, Math.min(0.5, 0.06 + p.ts / p.d * 0.9)), dh = 1;
+    H = { s: sh, d: dh };
+    src.scale.y = sh / 0.12; src.position.y = 0;
+    top.position.y = sh / 2 + dh / 2; bot.position.y = -sh / 2 - dh / 2; bot.visible = p.two; eBot.visible = p.two;
+    cTop.position.y = sh / 2 + dh + 0.02; cBot.position.y = -sh / 2 - dh - 0.02; cBot.visible = p.two;
+    const wf = Math.min(1, p.W / p.d);
+    depT.scale.y = wf; depT.position.y = sh / 2 + wf * dh / 2; depB.scale.y = wf; depB.position.y = -sh / 2 - wf * dh / 2; depB.visible = p.two;
+    srcMat.color.set(p.iso === 'c14' ? 0x3a3d3a : 0x9aa39a);
+    cell.position.y = 0.6;
+  }
+  wire(new THREE.Vector3(-1.1, 1.75, 0.9), new THREE.Vector3(-2.3, 0.1, 0.9));
+  // particles
+  const MAX = 90, live = [];
+  const lineMat = c => new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 1 });
+  const dotGeo = new THREE.SphereGeometry(0.035, 8, 8);
+  let ti = 0, acc = 0;
+  function spawn() {
+    if (!S.tracks.length) return; const t = S.tracks[ti++ % S.tracks.length], p = S.p;
+    const x = (Math.random() - 0.5) * 2, z = (Math.random() - 0.5) * 2, y0 = (t.z - 0.5) * H.s;
+    const dir = Math.sign(t.mu) || 1, sp = Math.sqrt(Math.max(0, 1 - t.mu * t.mu)), ang = Math.random() * Math.PI * 2;
+    const g = new THREE.Group(); cell.add(g);
+    const pts = [new THREE.Vector3(x, y0, z)];
+    let end, fate = t.fate;
+    if (fate === 'self') end = new THREE.Vector3(x + sp * Math.cos(ang) * 0.12, dir * H.s * 0.45, z + sp * Math.sin(ang) * 0.12);
+    else if (fate === 'escape') end = new THREE.Vector3(x + sp * Math.cos(ang) * 0.4, -H.s / 2 - 0.9, z + sp * Math.sin(ang) * 0.4);
+    else { const depth = Math.max(0.05, t.depth) * H.d, yy = dir * (H.s / 2 + depth); end = new THREE.Vector3(x + sp * Math.cos(ang) * depth * 0.8, yy, z + sp * Math.sin(ang) * depth * 0.8); }
+    end.x = Math.max(-1.08, Math.min(1.08, end.x)); end.z = Math.max(-1.08, Math.min(1.08, end.z));
+    pts.push(end);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat(fate === 'self' ? 0x8a8f7a : fate === 'escape' ? 0x6f7f80 : 0xf6c344));
+    g.add(line);
+    const item = { g, line, life: 0, end, fate, dots: [] };
+    if (fate === 'in') {
+      const xDepth = Math.abs(end.y) - H.s / 2, xcm = xDepth / H.d * p.d * 1e-4, pr = BV.collectProb(xcm, p);
+      for (let k = 0; k < 2; k++) {
+        const ok = Math.random() < pr, m = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: ok ? 0x59c9f0 : 0xff4d6d, transparent: true }));
+        m.position.copy(end); g.add(m);
+        const targetY = k === 0 ? dir * (H.s / 2 + H.d) : dir * (H.s / 2);
+        item.dots.push({ m, ok, ty: ok ? targetY : end.y + (targetY - end.y) * (0.2 + Math.random() * 0.4) });
+      }
+    }
+    live.push(item);
+    if (live.length > MAX) kill(live.shift());
+  }
+  function kill(it) { cell.remove(it.g); it.g.traverse(o => { if (o.geometry && o.geometry !== dotGeo) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  const rs = new ResizeObserver(resize); rs.observe(stage); resize();
+  let last = performance.now(), lastKey = '';
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const k = JSON.stringify(S.p); if (k !== lastKey) { lastKey = k; layout(); }
+    acc += dt * (still ? 0 : 40); while (acc > 1) { spawn(); acc--; }
+    for (let i = live.length - 1; i >= 0; i--) {
+      const it = live[i]; it.life += dt;
+      it.dots.forEach(d => { d.m.position.y += (d.ty - d.m.position.y) * Math.min(1, dt * 3); if (!d.ok && it.life > 0.6) d.m.material.opacity = Math.max(0, 1 - (it.life - 0.6) * 2); });
+      it.line.material.opacity = Math.max(0, 1 - it.life / 1.6);
+      if (it.life > 1.8) { kill(it); live.splice(i, 1); }
+    }
+    screen.material.color.setHSL(0.94, 0.85, 0.35 + 0.1 * Math.min(1, S.res.cce));
+    ctl.update(); renderer.render(scene, cam); requestAnimationFrame(frame);
+  }
+  layout();
+  if (still) for (let i = 0; i < 60; i++) spawn();
+  requestAnimationFrame(frame);
+}
+try { lab(); } catch (e) { const l = $('loading'); if (l) l.textContent = '3D view unavailable; all numbers still work.'; console.error(e); }
+}
+</script>
+</body>
+</html>

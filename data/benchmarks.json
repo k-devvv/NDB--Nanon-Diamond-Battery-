@@ -1,0 +1,1042 @@
+[
+ {
+  "id": "NIMS_Shimaoka2020_pn_ebeam",
+  "citation": "T. Shimaoka, H. Umezawa, K. Ichikawa, J. Pernot, S. Koizumi, 'Ultrahigh conversion efficiency of betavoltaic cell using diamond pn junction', Appl. Phys. Lett. 117, 103902 (2020)",
+  "url": "https://hal.science/hal-04094877v1/document",
+  "url_alt": [
+   "https://doi.org/10.1063/5.0020135",
+   "https://pofolia.com/article/4671?lang=en"
+  ],
+  "kind": "ebeam_converter",
+  "setup": {
+   "diamond_type": "homoepitaxial CVD pn layers on diamond substrate; review (Han 2026) states {111} substrate; pseudo-vertical mesa diode",
+   "junction": "p+/p/n-/n+ (pn junction), electron beam incident on top n+ side",
+   "layers_top_to_bottom": [
+    {
+     "name": "Ti/Mo/Au electrode",
+     "thickness_um": "<0.1 (figure label 'electrode (<0.1 um)')",
+     "notes": "deposited by e-beam evaporation on mesa and on contact"
+    },
+    {
+     "name": "n+",
+     "dopant": "P",
+     "conc_cm3": 1e+20,
+     "thickness_um": "<0.1 (figure label); text: 'thickness of the n+ layer must be reduced'"
+    },
+    {
+     "name": "n- (n)",
+     "dopant": "P",
+     "conc_cm3": 1e+16,
+     "thickness_um": "UNCERTAIN: figure fragment reads '1.8 um' near n-; not confirmed"
+    },
+    {
+     "name": "p",
+     "dopant": "B",
+     "conc_cm3": 2e+18,
+     "thickness_um": 0.1
+    },
+    {
+     "name": "p+",
+     "dopant": "B",
+     "conc_cm3": 3e+19,
+     "thickness_um": "UNCERTAIN: figure fragment '(iv) 2 um'"
+    }
+   ],
+   "mesa_diameter_um": 240,
+   "electrode_diameter_um": 150,
+   "area_cm2_derived": {
+    "mesa": 0.000452,
+    "electrode": 0.000177,
+    "note": "derived from diameters by me (pi*d^2/4); not stated in snippet"
+   },
+   "beam_energies_keV": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "beam_current_A": "not recovered (full text inaccessible: hal.science blocked by bot wall)",
+   "vacuum_Torr": 1.9e-06,
+   "temperature_K": "room temperature (implied)",
+   "max_penetration_depth_um_by_paper": {
+    "5": 0.3,
+    "10": 0.8,
+    "15": 1.6,
+    "20": 2.7
+   },
+   "pair_energy_assumed_eV": "12.8-13.6 range quoted; ~13 used",
+   "backscatter_r": "from CASINO MC (values in Table I, not recovered)"
+  },
+  "measured": {
+   "Voc_V": {
+    "5keV": 4.17,
+    "10keV": 4.23,
+    "15keV": 4.26,
+    "20keV": 4.26,
+    "uncertainty": 0.03,
+    "note": "text: 'Voc was 4.17-4.26 +/- 0.03 V for Vacc = 5-20 kV'; per-energy assignment from table fragments (moderate confidence)"
+   },
+   "FF": {
+    "5keV": 0.774,
+    "10keV": 0.864,
+    "15keV": 0.848,
+    "20keV": 0.824,
+    "uncertainty": 0.001
+   },
+   "Q_collection_efficiency": {
+    "5keV": 0.25,
+    "10keV": 0.73,
+    "15keV": 0.95,
+    "20keV": 0.93,
+    "unc": [
+     0.07,
+     0.04,
+     0.03,
+     0.02
+    ],
+    "definition": "Q = Isc / I_EHP, I_EHP = (1-r) I_FC Vacc / eps (r = backscatter fraction from CASINO)"
+   },
+   "eta_c_charge_collection_incl_backscatter": {
+    "10keV": 0.67,
+    "15keV": 0.88,
+    "20keV": 0.86,
+    "unc": [
+     0.04,
+     0.03,
+     0.02
+    ],
+    "note": "5 keV value truncated in snippet; numerically ~ (1-r)*Q"
+   },
+   "total_efficiency_Pmp_over_beam_power": {
+    "5keV": 0.058,
+    "10keV": 0.19,
+    "15keV": 0.24,
+    "20keV": 0.23,
+    "unc": [
+     0.016,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "note": "Han 2026 review: 'Voc 4.26 V and conversion efficiency 24% under 15 keV'"
+   },
+   "eta_s_semiconductor_conversion_efficiency": {
+    "value": 0.28,
+    "definition": "eta_s = Voc*FF/eps (eps ~13 eV pair energy); 4.23*0.864/13 = 0.281 reproduces the 28% headline (my check)",
+    "table_value": 28.2
+   },
+   "Isc_A": "not recovered",
+   "Pmax_W": "not recovered",
+   "other": {
+    "energy_partition_20keV": "paper: 20 keV electrons deposit ~40% and ~10% of energy in n+ / p+ layer (wording ambiguous in snippet)",
+    "SQ_note": "authors: if Voc > 4.5 V, eta_s could exceed 30%"
+   }
+  },
+  "notes": "PRIMARY TARGET. Headline 28% is eta_s = Voc*FF/eps, NOT Pout/Pbeam. Beam-power-referenced efficiency peaks at 24% (15 keV). Simulator must reproduce Voc~4.2 V, FF 0.82-0.86 and Q(E) rising 25%->95% (thick n+ dead layer kills 5 keV collection). Full PDF not readable from this sandbox (HAL bot wall); numbers above come from indexed full-text snippets of the HAL copy."
+ },
+ {
+  "id": "NIMS_Shimaoka2024_pn_temperature",
+  "citation": "T. Shimaoka, H. Umezawa, G. Jacopin, S. Koizumi, T. Fujiwara, J. Pernot, 'Temperature Dependence of Betavoltaic Cell Performance of Diamond pn Junction Diode', IEEE Electron Device Lett. 45(1), 96-99 (2024), doi:10.1109/LED.2023.3333803",
+  "url": "https://ui.adsabs.harvard.edu/abs/2024IEDL...45...96S/abstract",
+  "url_alt": [
+   "https://mdr.nims.go.jp/datasets/22ac5e37-1e65-49c9-9c43-644b234c024f?locale=en"
+  ],
+  "kind": "ebeam_converter",
+  "setup": {
+   "diamond_type": "CVD homoepitaxial",
+   "junction": "pseudo-vertical pn junction diode",
+   "beam_energy_keV": "NOT VERIFIED (task brief says 17.4 keV = 63Ni mean; abstract does not state it)",
+   "temperature_range_K": [
+    5,
+    300
+   ]
+  },
+  "measured": {
+   "efficiency_range": {
+    "150-300K": [
+     0.18,
+     0.24
+    ]
+   },
+   "definition": "energy conversion efficiency under electron beam (assumed Pout/Pbeam; not verified)",
+   "low_T": "below 100 K efficiency drops significantly due to increased series resistance (B and P freeze-out)",
+   "comparison": "more than twice silicon PiN diode; smaller T-dependence than Si above 150 K"
+  },
+  "notes": "Abstract-only. Use as a qualitative T-trend benchmark: flat 18-24% from 150-300 K, collapse <100 K via series resistance. Full text (NIMS MDR) blocked from sandbox."
+ },
+ {
+  "id": "TISNCM_Bormashov2018_200cell_Ni63_stack",
+  "citation": "V.S. Bormashov, S.Yu. Troschiev, S.A. Tarelkin, A.P. Volkov et al., 'High power density nuclear battery prototype based on diamond Schottky diodes', Diam. Relat. Mater. 84, 41-47 (2018), doi:10.1016/j.diamond.2018.03.006",
+  "url": "https://www.sciencedirect.com/science/article/abs/pii/S0925963517307495",
+  "url_alt": [
+   "https://phys.org/news/2018-06-prototype-nuclear-battery-power.html",
+   "https://www.tandfonline.com/doi/full/10.1080/26941112.2025.2601399"
+  ],
+  "kind": "isotope_cell",
+  "setup": {
+   "diamond_type": "B-doped CVD layer (15 um) grown on B-doped HPHT (temperature-gradient) substrate, split off by ion-implantation-assisted lift-off (100 nm damaged layer at ~700 nm depth, graphitised by anneal, electrochemically etched)",
+   "junction": "Schottky barrier diode (p-type), ohmic + Schottky contacts (metal not stated in abstract; Tarelkin 2016 found Pt best)",
+   "converter_thickness_um": 15,
+   "number_of_cells": 200,
+   "cells_per_substrate": 10,
+   "substrates": 20,
+   "connection": "200 cells in parallel, alternating polarity, interleaved with Ni-63 and stable Ni foil",
+   "isotope": "63Ni",
+   "enrichment": "~24%",
+   "source_thickness_um": 2,
+   "number_of_Ni63_foils": "100 (search-result snippet of accepted manuscript; not independently confirmed)",
+   "total_volume_mm3": "5x5x3.5 = 87.5 (~90)",
+   "mass_g": 0.35,
+   "sealing": "epoxy",
+   "activity": "not stated in sources read. DERIVED estimate (mine): pure 63Ni ~56 Ci/g (Butera 2017 passage) x 0.24 x 8.9 g/cm3 x 2e-4 cm = ~24 mCi/cm2 per foil face-area",
+   "optimisation_claims": {
+    "optimal_Ni63_thickness_um": 2,
+    "optimal_converter_thickness_um": "~10"
+   },
+   "single_cell_EBIC": {
+    "beam_energy_keV_max": 30,
+    "beam_current_nA_max": 30,
+    "SEM": "FEI Quanta 200"
+   },
+   "temperature_K": "room temperature"
+  },
+  "measured": {
+   "Voc_V": 1.02,
+   "Isc_A": 1.27e-06,
+   "Pmax_W": 9.3e-07,
+   "V_at_Pmax_V": 0.92,
+   "FF_derived": 0.72,
+   "efficiency": {
+    "value": 0.0125,
+    "definition": "total battery efficiency (Han 2026 review / Zhang 2025 table quote 1.25%; reference power assumed = 63Ni decay power, NOT verified)"
+   },
+   "power_density_uW_cm3": 10,
+   "specific_energy_mWh_g": 3300,
+   "optimal_load": "70 kOhm*cm3 (normalised)",
+   "single_cell": {
+    "EBIC_efficiency": "~5-6%",
+    "Voc_V": "~1.1",
+    "CCE": ">0.90"
+   }
+  },
+  "notes": "Key system-level benchmark: stacked Schottky converters + thin 63Ni foils. Low Voc (~1 V) is the limiting factor (Schottky + defects), not collection. FF derived = 0.93/(1.02*1.27) = 0.718."
+ },
+ {
+  "id": "TISNCM_Bormashov2015_planar_130cell",
+  "citation": "V. Bormashov et al., 'Development of nuclear microbattery prototype based on Schottky barrier diamond diodes', Phys. Status Solidi A 212(11), 2539-2547 (2015), doi:10.1002/pssa.201532214",
+  "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/pssa.201532214",
+  "url_alt": [
+   "https://www.tandfonline.com/doi/full/10.1080/26941112.2025.2601399",
+   "https://www.sciencedirect.com/science/article/abs/pii/S0925963517307495"
+  ],
+  "kind": "isotope_cell",
+  "setup": {
+   "diamond_type": "synthetic diamond Schottky barrier diodes (HPHT/CVD; total cell thickness ~60 um per Bormashov 2018 intro)",
+   "junction": "Schottky",
+   "number_of_cells": 130,
+   "active_area_cm2": 15,
+   "isotope": "63Ni (also 147Pm, 90Sr-90Y, 238Pu tested)",
+   "activity_mCi_per_cm2": 5,
+   "source": "2 um low-enriched 63Ni electrolytically deposited on 50 um stable Ni foil (from Bormashov 2018 introduction)"
+  },
+  "measured": {
+   "Pout_density_W_cm2": 3e-09,
+   "Pout_total_W": "up to 45e-9 (Bormashov 2018 intro)",
+   "total_efficiency": 0.006,
+   "efficiency_definition": "vs total 63Ni decay power. Check (mine): 5 mCi/cm2 x 17.4 keV mean = 0.516 uW/cm2 -> 3 nW/0.516 uW = 0.58%",
+   "EBIC_cell_efficiency": {
+    "typical": "4-6%",
+    "15keV": 0.04,
+    "30keV": 0.06
+   },
+   "specific_energy_Wh_kg": 120,
+   "Pu238_alpha": "max 2.4 uW/cm2",
+   "Sr90_stability": "no degradation after 1400 h"
+  },
+  "notes": "Good test of source self-absorption: 'Due to large energy loss of the emitted beta particles in source itself, the total battery efficiency was only 0.6%'."
+ },
+ {
+  "id": "CEA_Delfaure2016_PIM_membrane_ebeam",
+  "citation": "C. Delfaure, J. de Sanoit, P. Bergonzo, S. Saada (author list as shown on OSTI record), 'Single crystal CVD diamond membranes for betavoltaic cells', Appl. Phys. Lett. 108, 252105 (2016), doi:10.1063/1.4954013",
+  "url": "https://www.osti.gov/biblio/22590816",
+  "url_alt": [
+   "https://www.tandfonline.com/doi/full/10.1080/26941112.2025.2601399"
+  ],
+  "kind": "ebeam_converter",
+  "setup": {
+   "diamond_type": "scCVD large-area thin membrane",
+   "junction": "p-doped/Intrinsic/Metal (PIM) Schottky, fully depleted at 0 V",
+   "beam_energy_keV": 20,
+   "beam_current_A": 5.19e-09,
+   "beam_current_source": "Han 2026 review",
+   "area": "not recovered (a Bristol MSci thesis snippet mentions '1 mm2' - unverified)",
+   "temperature_K": "room temperature"
+  },
+  "measured": {
+   "Voc_V": 1.85,
+   "Isc_A": 7.12e-06,
+   "FF": 0.8,
+   "Pmax_W": 1.048e-05,
+   "CCE": 0.98,
+   "total_conversion_efficiency": 0.094,
+   "consistency_check": "Isc/Ibeam = 1372 e-h per electron; ideal 20000 eV/13 eV x (1-eta_bs~0.06) ~ 1440 -> CCE ~0.95-0.98 (mine)"
+  },
+  "notes": "Best Schottky e-beam result. Pmax/(20 keV x 5.19 nA = 103.8 uW) = 10.1% vs quoted 9.4% - small inconsistency, beam current may differ slightly."
+ },
+ {
+  "id": "TISNCM_Tarelkin2016_Schottky_metals_EBIC",
+  "citation": "S. Tarelkin, V. Bormashov et al., 'Comparative study of different metals for Schottky barrier diamond betavoltaic power converter by EBIC technique', Phys. Status Solidi A 213(9), 2492-2497 (2016), doi:10.1002/pssa.201533060",
+  "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/pssa.201533060",
+  "kind": "ebeam_converter",
+  "setup": {
+   "diamond_type": "synthetic IIb (B-doped) diamond",
+   "junction": "Schottky; metals Al, Hf, Pt, Au"
+  },
+  "measured": {
+   "collection": "nearly full collection of generated e-h pairs for all metals",
+   "Al": {
+    "efficiency": 0.02,
+    "note": "lowest beam energy loss (low absorption/backscatter) but low Voc; barrier lowered by local defects seen in EBIC"
+   },
+   "Pt": {
+    "efficiency": 0.06,
+    "Voc_V": ">1"
+   }
+  },
+  "notes": "Metal-dependence benchmark for Schottky contact (thin high-Z contacts cost beam energy via backscatter/absorption)."
+ },
+ {
+  "id": "Grushko2020_MIP_thin_drift_ebeam",
+  "citation": "V. Grushko et al., 'Energy conversion efficiency in betavoltaic cells based on the diamond Schottky diode with a thin drift layer', Appl. Radiat. Isot. (2020), PMID 31889676",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/31889676/",
+  "kind": "ebeam_converter",
+  "setup": {
+   "diamond_type": "HPHT",
+   "junction": "Metal/Intrinsic/p-doped Schottky",
+   "drift_layer_um": 1,
+   "beam_energy_keV": "5-30"
+  },
+  "measured": {
+   "Pmax_W_at_15keV": 1.6e-06,
+   "total_efficiency_at_15keV": 0.03,
+   "trend": "efficiency increases as beam energy decreases (more absorption in 1 um drift layer)"
+  },
+  "notes": "Abstract only. Useful to test drift-layer-thickness vs beam-range coupling."
+ },
+ {
+  "id": "Han2024_Schottky_ebeam",
+  "citation": "X. Han et al., 'Diamond Schottky Barrier Diode Energy Converter Working under ...', ACS Appl. Electron. Mater. (2024), doi:10.1021/acsaelm.4c01552 (as summarised in Han 2026 review)",
+  "url": "https://www.tandfonline.com/doi/full/10.1080/26941112.2025.2601399",
+  "kind": "ebeam_converter",
+  "setup": {
+   "junction": "diamond Schottky",
+   "beam_energy_keV": 26,
+   "beam_current_A": 2e-07
+  },
+  "measured": {
+   "max_efficiency": 0.0319
+  },
+  "notes": "Secondary (review) source only."
+ },
+ {
+  "id": "Alphavoltaic_Bormashov2015_Pu238",
+  "citation": "Bormashov et al. 2015 (pss a 212, 2539) as summarised in Han 2026 review",
+  "url": "https://www.tandfonline.com/doi/full/10.1080/26941112.2025.2601399",
+  "kind": "isotope_cell",
+  "setup": {
+   "junction": "p-type diamond Schottky",
+   "isotope": "238Pu alpha",
+   "activity_mCi": 120
+  },
+  "measured": {
+   "Voc_V": 1.85,
+   "Isc_A": 3.7e-05,
+   "Pmax_W": 3.6e-05,
+   "total_efficiency": 0.036,
+   "degradation": "obvious performance degradation after several hours (radiation damage)"
+  },
+  "notes": "Alpha benchmark; tests radiation-damage module."
+ },
+ {
+  "id": "Alphavoltaic_Liu_Am241",
+  "citation": "Liu et al. (diamond Schottky alphavoltaic, Am-241), as summarised in Han 2026 review (ref 35)",
+  "url": "https://www.tandfonline.com/doi/full/10.1080/26941112.2025.2601399",
+  "kind": "isotope_cell",
+  "setup": {
+   "junction": "p-type diamond Schottky",
+   "isotope": "241Am",
+   "activity_uCi_per_cm2": 8.85
+  },
+  "measured": {
+   "Voc_V": 1.13,
+   "Isc_A": 5.34e-11,
+   "total_efficiency": 0.0083,
+   "after_4.42e11_alpha_cm2": "Voc still ~1 V",
+   "with_ZnO_ETL": {
+    "Voc_V": 1.43,
+    "total_efficiency": 0.0142
+   }
+  },
+  "notes": "Secondary source."
+ },
+ {
+  "id": "SiC_Zhang2025_ebeam_vs_Ni63",
+  "citation": "J. Zhang et al., 'Optimal Selection and Experimental Verification of Wide-Bandgap Semiconductor for Betavoltaic Battery', Nanomaterials 15(9), 635 (2025), doi:10.3390/nano15090635",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12073746/",
+  "kind": "other",
+  "setup": {
+   "material": "4H-SiC (NOT diamond) - cross-check of the source/e-beam transport chain",
+   "junction": "PIN",
+   "layers": [
+    {
+     "name": "p+",
+     "conc_cm3": 1e+19,
+     "thickness_um": 0.2
+    },
+    {
+     "name": "n- (i)",
+     "conc_cm3": 1000000000000000.0,
+     "thickness_um": 5
+    },
+    {
+     "name": "n+ substrate",
+     "resistivity_ohm_cm": 0.017,
+     "thickness_um": 365.5
+    }
+   ],
+   "area_cm2": 0.16,
+   "beam_energy_keV": 20,
+   "beam_current_A": 9e-11,
+   "beam_equivalence": "90 pA stated as 'equivalent to 15 mCi'",
+   "isotope": "63Ni volume source (activity per area not recovered)"
+  },
+  "measured": {
+   "ebeam": {
+    "Isc_A": 1.9528e-07,
+    "Voc_V": 1.54,
+    "FF": 0.89,
+    "efficiency": 0.1488,
+    "ideality_n": 1.36
+   },
+   "Ni63": {
+    "Isc_A": 2.91e-09,
+    "Voc_V": 1.41,
+    "FF": 0.81,
+    "efficiency": 0.0731,
+    "ideality_n": 1.51,
+    "I0_A": 4.26e-26
+   },
+   "model_predictions": {
+    "ebeam_Isc_A": 1.9771e-07,
+    "Ni63_Isc_A": 2.99e-09
+   },
+   "energy_loss_in_source_and_substrate": "up to 60% of 63Ni beta energy"
+  },
+  "notes": "Reproduces Isc to <3% for both e-beam and isotope -> good end-to-end validation for the beta transport + collection chain. Same paper's ideal-diamond prediction: Jsc 72.18 nA/cm2, Voc 4.39 V, eta_d 29.29% (simulation, not measurement)."
+ },
+ {
+  "id": "Si_Krasnov2019_electroplated_Ni63",
+  "citation": "A. Krasnov, S. Legotin, K. Kuzmina, N. Ershova, B. Rogozev, 'A nuclear battery based on silicon p-i-n structures with electroplating 63Ni layer', Nucl. Eng. Technol. 51(8), 1978-1982 (2019)",
+  "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002530188",
+  "kind": "other",
+  "setup": {
+   "material": "Si p-i-n (NOT diamond)",
+   "isotope": "63Ni electroplated on Ti-Ni ohmic contact at 20 mA/cm2",
+   "activity_mCi": 10,
+   "cells_in_prototype": 10
+  },
+  "measured": {
+   "external_source_cell": {
+    "Voc_V": 0.151,
+    "Jsc_A_cm2": 7.29e-08,
+    "FF": 0.55
+   },
+   "Ni63_covered_cell": {
+    "Voc_V": 0.109,
+    "Jsc_A_cm2": 6.46e-08,
+    "FF": 0.5
+   },
+   "prototype": {
+    "Voc_V": 1.0,
+    "Isc_A": 6.4e-08
+   }
+  },
+  "notes": "Source-coupling sanity check (external vs deposited source)."
+ },
+ {
+  "id": "Ni63_source_model_Belghachi2019",
+  "citation": "A. Belghachi et al., 'A model for Ni-63 source for betavoltaic application', arXiv:1903.09098 (v2 2020)",
+  "url": "https://arxiv.org/abs/1903.09098",
+  "kind": "source_emission",
+  "setup": {
+   "method": "Monte Carlo single-scattering (SIMULATION, not measurement)",
+   "specific_activity_Bq_g": 2100000000000.0,
+   "source_area": "1 cm x 1 cm",
+   "thickness_um": [
+    0.01,
+    7
+   ],
+   "backing": "Ni foil",
+   "beta_spectrum": "BetaShape (Mougeot)",
+   "Ni63_mean_E_keV": 17.4,
+   "Ni63_Emax_keV": 66.9
+  },
+  "measured": {
+   "saturated_emitted_power_W_cm2": 3.28e-06,
+   "saturation_thickness_um": ">3.5",
+   "comparison_literature": "Liu et al. 2018 apparent saturation 3.24 uW/cm2",
+   "attenuation_mu_cm-1": {
+    "MC_eps_fit": 10650,
+    "MC_eps0": 14080,
+    "experimental_Schweitzer1952": 13183.84,
+    "Baltakmens_type_expr": 10358.32,
+    "other_expr": 8031.75
+   },
+   "eps_fit": -0.1046,
+   "backscatter_factor": "f_bs(t)=1+0.395*exp(-1.78e4 cm^-1 * t); ->2 for ultra-thin, ->1 thick",
+   "mean_emitted_energy": "rises with thickness, saturates ~30 keV near 2 um",
+   "self_absorption_factor": "f_sa=(1+2eps)/(mu t)*(1-exp(-mu t))"
+  },
+  "notes": "Not an experiment - treat as a model-to-model benchmark. For 100% 63Ni the saturated surface power is ~3.3 uW/cm2; scale linearly with enrichment. Real measured source data (Krasnov/Svintsov 2.7 mCi/cm2) not obtained."
+ },
+ {
+  "id": "Backscatter_Neubert1980",
+  "citation": "G. Neubert, S. Rogaschewski, 'Backscattering Coefficient Measurements of 15 to 60 keV Electrons for Solids at Various Angles of Incidence', phys. stat. sol. (a) 59, 35 (1980); 5 and 10 keV columns are Bishop's data as tabulated therein",
+  "url": "https://www.ge.infn.it/geant4/temp/mincheol/neubert_1980.pdf",
+  "kind": "backscatter",
+  "setup": {
+   "method": "double-target method (Bishop), normal incidence unless noted, bulk polished targets, ~100 nA beam",
+   "energies_keV": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    40,
+    50,
+    60
+   ]
+  },
+  "measured": {
+   "eta_percent_normal_incidence": {
+    "C": {
+     "5": 8.5,
+     "10": 7.2,
+     "15": 6.8,
+     "20": 6.4,
+     "30_Bishop": 6.0,
+     "30_this_work": 5.9,
+     "30_col_c": 5.7,
+     "40": 5.6,
+     "50": 5.5,
+     "60": 5.4
+    },
+    "Fe": {
+     "5": 30.0,
+     "10": 29.6,
+     "15": 29.8,
+     "20": 29.4,
+     "30_Bishop": 28.8,
+     "30_this_work": 28.8,
+     "40": 28.4,
+     "50": 28.1,
+     "60": 27.9
+    },
+    "Cu": {
+     "5": 35.2,
+     "10": 33.9,
+     "15": 33.5,
+     "20": 32.8,
+     "30_Bishop": 31.9,
+     "30_this_work": 32.1,
+     "40": 31.6,
+     "50": 31.3,
+     "60": 31.1
+    },
+    "Al": {
+     "5": 18.6,
+     "10": 17.7,
+     "15": 17.1,
+     "20": 16.4,
+     "30_this_work": 15.6,
+     "40": 15.1,
+     "50": 14.7,
+     "60": 14.6
+    },
+    "Ti": {
+     "5": 27.0,
+     "10": 26.8,
+     "15": 26.8,
+     "20": 26.3,
+     "30_this_work": 25.8,
+     "40": 25.2,
+     "50": 24.8,
+     "60": 24.6
+    },
+    "Au": {
+     "5": 48.9,
+     "10": 50.1,
+     "15": 51.4,
+     "20": 51.6,
+     "30_this_work": 51.9,
+     "40": 52.1,
+     "50": 52.3,
+     "60": 52.5
+    }
+   },
+   "Ni_eta_percent_INTERPOLATED": {
+    "values": {
+     "5": 33.5,
+     "10": 32.5,
+     "15": 32.3,
+     "20": 31.7,
+     "30_this_work": 31.0,
+     "40": 30.5,
+     "50": 30.2,
+     "60": 30.0
+    },
+    "method": "linear in Z between Fe(26) and Cu(29) by me; Ni NOT measured in this table"
+   },
+   "C_eta_percent_vs_tilt": {
+    "20keV": {
+     "0": 6.4,
+     "10": 6.7,
+     "20": 7.9,
+     "30": 9.9,
+     "40": 13.7,
+     "50": 19.5,
+     "60": 28.2,
+     "70": 41.3,
+     "75": 49.9,
+     "80": 60.5
+    },
+    "40keV": {
+     "0": 5.6,
+     "10": 6.0,
+     "20": 7.1,
+     "30": 9.3,
+     "40": 12.9,
+     "50": 18.5,
+     "60": 27.3,
+     "70": 40.3,
+     "75": 48.7,
+     "80": 59.2
+    },
+    "60keV": {
+     "0": 5.4,
+     "10": 5.6,
+     "20": 6.9,
+     "30": 8.8,
+     "40": 12.4,
+     "50": 18.3,
+     "60": 26.8,
+     "70": 39.8,
+     "75": 48.5,
+     "80": 59.1
+    },
+    "note": "rows E01/E02/E03 assigned to 20/40/60 keV because their 0-degree values match Table 1 (my inference)"
+   },
+   "error": "+/-0.006(1-eta) from current measurement"
+  },
+  "notes": "Graphite/carbon target, not diamond; density effect on eta is small. Column header for 30 keV is garbled in extraction: 'a)' Bishop, 'b)' this work, 'c)' third source - treat 30 keV C as 5.7-6.0%. Isotropic beta incidence (cosine-law) gives higher effective eta than normal incidence - use tilt table. Measured Ni data exist in Akbari 2023 Zenodo DB (doi:10.5281/zenodo.7810951, .rar files) - not downloaded."
+ },
+ {
+  "id": "CSDA_ranges_ESTAR",
+  "citation": "NIST ESTAR (Berger et al., ICRU 37), table 'ESTAR, 8 September 1992' served by KAERI mirror",
+  "url": "https://atom.kaeri.re.kr/cgi-bin/w3estar?m=6",
+  "url_alt": [
+   "https://atom.kaeri.re.kr/cgi-bin/w3estar?m=28",
+   "https://physics.nist.gov/PhysRefData/Star/Text/ESTAR.html"
+  ],
+  "kind": "csda_range",
+  "setup": {
+   "carbon_material": "ESTAR 'Amorphous carbon' rho=2.0 g/cm3, I=81.0 eV (not graphite I=78 eV, not diamond)",
+   "diamond_density_used_g_cm3": 3.515,
+   "nickel": "rho=8.902 g/cm3, I=311 eV"
+  },
+  "measured": {
+   "carbon_to_diamond_um": [
+    {
+     "E_keV": 10.0,
+     "CSDA_g_cm2": 0.0002845,
+     "CSDA_um": 0.809,
+     "S_col_MeV_cm2_g": 19.99,
+     "S_tot_MeV_cm2_g": 19.99
+    },
+    {
+     "E_keV": 12.5,
+     "CSDA_g_cm2": 0.0004214,
+     "CSDA_um": 1.199,
+     "S_col_MeV_cm2_g": 16.82,
+     "S_tot_MeV_cm2_g": 16.82
+    },
+    {
+     "E_keV": 15.0,
+     "CSDA_g_cm2": 0.0005813,
+     "CSDA_um": 1.654,
+     "S_col_MeV_cm2_g": 14.6,
+     "S_tot_MeV_cm2_g": 14.61
+    },
+    {
+     "E_keV": 17.5,
+     "CSDA_g_cm2": 0.0007634,
+     "CSDA_um": 2.172,
+     "S_col_MeV_cm2_g": 12.96,
+     "S_tot_MeV_cm2_g": 12.96
+    },
+    {
+     "E_keV": 20.0,
+     "CSDA_g_cm2": 0.0009667,
+     "CSDA_um": 2.75,
+     "S_col_MeV_cm2_g": 11.69,
+     "S_tot_MeV_cm2_g": 11.69
+    },
+    {
+     "E_keV": 25.0,
+     "CSDA_g_cm2": 0.001435,
+     "CSDA_um": 4.083,
+     "S_col_MeV_cm2_g": 9.849,
+     "S_tot_MeV_cm2_g": 9.852
+    },
+    {
+     "E_keV": 30.0,
+     "CSDA_g_cm2": 0.00198,
+     "CSDA_um": 5.633,
+     "S_col_MeV_cm2_g": 8.572,
+     "S_tot_MeV_cm2_g": 8.575
+    },
+    {
+     "E_keV": 35.0,
+     "CSDA_g_cm2": 0.0026,
+     "CSDA_um": 7.397,
+     "S_col_MeV_cm2_g": 7.631,
+     "S_tot_MeV_cm2_g": 7.635
+    },
+    {
+     "E_keV": 40.0,
+     "CSDA_g_cm2": 0.003289,
+     "CSDA_um": 9.357,
+     "S_col_MeV_cm2_g": 6.908,
+     "S_tot_MeV_cm2_g": 6.911
+    },
+    {
+     "E_keV": 45.0,
+     "CSDA_g_cm2": 0.004045,
+     "CSDA_um": 11.508,
+     "S_col_MeV_cm2_g": 6.334,
+     "S_tot_MeV_cm2_g": 6.337
+    },
+    {
+     "E_keV": 50.0,
+     "CSDA_g_cm2": 0.004866,
+     "CSDA_um": 13.844,
+     "S_col_MeV_cm2_g": 5.866,
+     "S_tot_MeV_cm2_g": 5.869
+    },
+    {
+     "E_keV": 55.0,
+     "CSDA_g_cm2": 0.005748,
+     "CSDA_um": 16.353,
+     "S_col_MeV_cm2_g": 5.478,
+     "S_tot_MeV_cm2_g": 5.481
+    },
+    {
+     "E_keV": 60.0,
+     "CSDA_g_cm2": 0.00669,
+     "CSDA_um": 19.033,
+     "S_col_MeV_cm2_g": 5.15,
+     "S_tot_MeV_cm2_g": 5.153
+    },
+    {
+     "E_keV": 70.0,
+     "CSDA_g_cm2": 0.008742,
+     "CSDA_um": 24.871,
+     "S_col_MeV_cm2_g": 4.626,
+     "S_tot_MeV_cm2_g": 4.629
+    },
+    {
+     "E_keV": 80.0,
+     "CSDA_g_cm2": 0.01101,
+     "CSDA_um": 31.323,
+     "S_col_MeV_cm2_g": 4.226,
+     "S_tot_MeV_cm2_g": 4.229
+    },
+    {
+     "E_keV": 90.0,
+     "CSDA_g_cm2": 0.01347,
+     "CSDA_um": 38.321,
+     "S_col_MeV_cm2_g": 3.91,
+     "S_tot_MeV_cm2_g": 3.913
+    },
+    {
+     "E_keV": 100.0,
+     "CSDA_g_cm2": 0.01611,
+     "CSDA_um": 45.832,
+     "S_col_MeV_cm2_g": 3.654,
+     "S_tot_MeV_cm2_g": 3.657
+    },
+    {
+     "E_keV": 125.0,
+     "CSDA_g_cm2": 0.02346,
+     "CSDA_um": 66.743,
+     "S_col_MeV_cm2_g": 3.187,
+     "S_tot_MeV_cm2_g": 3.19
+    },
+    {
+     "E_keV": 150.0,
+     "CSDA_g_cm2": 0.03174,
+     "CSDA_um": 90.299,
+     "S_col_MeV_cm2_g": 2.871,
+     "S_tot_MeV_cm2_g": 2.874
+    },
+    {
+     "E_keV": 175.0,
+     "CSDA_g_cm2": 0.04082,
+     "CSDA_um": 116.131,
+     "S_col_MeV_cm2_g": 2.643,
+     "S_tot_MeV_cm2_g": 2.647
+    },
+    {
+     "E_keV": 200.0,
+     "CSDA_g_cm2": 0.05059,
+     "CSDA_um": 143.926,
+     "S_col_MeV_cm2_g": 2.472,
+     "S_tot_MeV_cm2_g": 2.476
+    }
+   ],
+   "nickel_um": [
+    {
+     "E_keV": 10.0,
+     "CSDA_g_cm2": 0.0004348,
+     "CSDA_um": 0.488,
+     "S_col_MeV_cm2_g": 13.91,
+     "S_tot_MeV_cm2_g": 13.92
+    },
+    {
+     "E_keV": 12.5,
+     "CSDA_g_cm2": 0.0006298,
+     "CSDA_um": 0.707,
+     "S_col_MeV_cm2_g": 11.89,
+     "S_tot_MeV_cm2_g": 11.9
+    },
+    {
+     "E_keV": 15.0,
+     "CSDA_g_cm2": 0.0008546,
+     "CSDA_um": 0.96,
+     "S_col_MeV_cm2_g": 10.44,
+     "S_tot_MeV_cm2_g": 10.45
+    },
+    {
+     "E_keV": 17.5,
+     "CSDA_g_cm2": 0.001108,
+     "CSDA_um": 1.245,
+     "S_col_MeV_cm2_g": 9.352,
+     "S_tot_MeV_cm2_g": 9.366
+    },
+    {
+     "E_keV": 20.0,
+     "CSDA_g_cm2": 0.001388,
+     "CSDA_um": 1.559,
+     "S_col_MeV_cm2_g": 8.498,
+     "S_tot_MeV_cm2_g": 8.513
+    },
+    {
+     "E_keV": 25.0,
+     "CSDA_g_cm2": 0.002027,
+     "CSDA_um": 2.277,
+     "S_col_MeV_cm2_g": 7.242,
+     "S_tot_MeV_cm2_g": 7.257
+    },
+    {
+     "E_keV": 30.0,
+     "CSDA_g_cm2": 0.002764,
+     "CSDA_um": 3.105,
+     "S_col_MeV_cm2_g": 6.358,
+     "S_tot_MeV_cm2_g": 6.373
+    },
+    {
+     "E_keV": 35.0,
+     "CSDA_g_cm2": 0.003594,
+     "CSDA_um": 4.037,
+     "S_col_MeV_cm2_g": 5.699,
+     "S_tot_MeV_cm2_g": 5.715
+    },
+    {
+     "E_keV": 40.0,
+     "CSDA_g_cm2": 0.004512,
+     "CSDA_um": 5.069,
+     "S_col_MeV_cm2_g": 5.188,
+     "S_tot_MeV_cm2_g": 5.204
+    },
+    {
+     "E_keV": 45.0,
+     "CSDA_g_cm2": 0.005515,
+     "CSDA_um": 6.195,
+     "S_col_MeV_cm2_g": 4.779,
+     "S_tot_MeV_cm2_g": 4.795
+    },
+    {
+     "E_keV": 50.0,
+     "CSDA_g_cm2": 0.006597,
+     "CSDA_um": 7.411,
+     "S_col_MeV_cm2_g": 4.444,
+     "S_tot_MeV_cm2_g": 4.46
+    },
+    {
+     "E_keV": 55.0,
+     "CSDA_g_cm2": 0.007755,
+     "CSDA_um": 8.712,
+     "S_col_MeV_cm2_g": 4.165,
+     "S_tot_MeV_cm2_g": 4.181
+    },
+    {
+     "E_keV": 60.0,
+     "CSDA_g_cm2": 0.008988,
+     "CSDA_um": 10.097,
+     "S_col_MeV_cm2_g": 3.927,
+     "S_tot_MeV_cm2_g": 3.944
+    },
+    {
+     "E_keV": 70.0,
+     "CSDA_g_cm2": 0.01166,
+     "CSDA_um": 13.098,
+     "S_col_MeV_cm2_g": 3.546,
+     "S_tot_MeV_cm2_g": 3.563
+    },
+    {
+     "E_keV": 80.0,
+     "CSDA_g_cm2": 0.01459,
+     "CSDA_um": 16.39,
+     "S_col_MeV_cm2_g": 3.254,
+     "S_tot_MeV_cm2_g": 3.27
+    },
+    {
+     "E_keV": 90.0,
+     "CSDA_g_cm2": 0.01777,
+     "CSDA_um": 19.962,
+     "S_col_MeV_cm2_g": 3.021,
+     "S_tot_MeV_cm2_g": 3.038
+    },
+    {
+     "E_keV": 100.0,
+     "CSDA_g_cm2": 0.02117,
+     "CSDA_um": 23.781,
+     "S_col_MeV_cm2_g": 2.832,
+     "S_tot_MeV_cm2_g": 2.85
+    },
+    {
+     "E_keV": 125.0,
+     "CSDA_g_cm2": 0.03057,
+     "CSDA_um": 34.341,
+     "S_col_MeV_cm2_g": 2.485,
+     "S_tot_MeV_cm2_g": 2.503
+    },
+    {
+     "E_keV": 150.0,
+     "CSDA_g_cm2": 0.04109,
+     "CSDA_um": 46.158,
+     "S_col_MeV_cm2_g": 2.249,
+     "S_tot_MeV_cm2_g": 2.268
+    },
+    {
+     "E_keV": 175.0,
+     "CSDA_g_cm2": 0.05257,
+     "CSDA_um": 59.054,
+     "S_col_MeV_cm2_g": 2.079,
+     "S_tot_MeV_cm2_g": 2.098
+    },
+    {
+     "E_keV": 200.0,
+     "CSDA_g_cm2": 0.06488,
+     "CSDA_um": 72.882,
+     "S_col_MeV_cm2_g": 1.95,
+     "S_tot_MeV_cm2_g": 1.97
+    }
+   ]
+  },
+  "notes": "CSDA_um = CSDA_g_cm2/rho*1e4 (my density scaling). Mass ranges at <200 keV are almost density-independent (density effect delta<0.11); diamond's higher I-value (not in ESTAR) would lengthen ranges by a few %. Cross-check: 10 keV -> 0.81 um, 20 keV -> 2.75 um in diamond, matching Shimaoka 2020's quoted max penetration 0.8/2.7 um."
+ },
+ {
+  "id": "CCE_alpha_Hirano2018",
+  "citation": "S. Hirano et al., 'Substrate Effects on Charge Carrier Transport Properties of Single-Crystal CVD Diamonds', Phys. Status Solidi A 215, 1800333 (2018)",
+  "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/pssa.201800333",
+  "kind": "cce_alpha",
+  "setup": {
+   "diamond_type": "self-standing scCVD grown on 8 mm 'general grade' E6 CVD substrate",
+   "particle": "241Am alpha 5.486 MeV",
+   "bias": "not in abstract"
+  },
+  "measured": {
+   "CCE": {
+    "holes": 0.999,
+    "electrons": 0.999
+   },
+   "energy_resolution": {
+    "holes": 0.0039,
+    "electrons": 0.005
+   },
+   "mu_tau_cm2_V": {
+    "holes": 5e-05,
+    "holes_unc": 4e-06,
+    "electrons": 1.8e-05,
+    "electrons_unc": 2e-06,
+    "reference_on_IIa_HPHT_substrate_holes": 0.0003
+   }
+  },
+  "notes": "~100% CCE with mu*tau only 1e-5..1e-4 cm2/V -> CCE saturates once drift length mu*tau*E >> thickness."
+ },
+ {
+  "id": "CCE_alpha_Tsubota2015_highT",
+  "citation": "M. Tsubota et al., 'High-temperature characteristics of charge collection efficiency using single CVD diamond detectors', NIM A 789, 50-56 (2015), as summarised in Shimaoka et al., Functional Diamond 2022 review",
+  "url": "https://www.tandfonline.com/doi/full/10.1080/26941112.2021.2017758",
+  "kind": "cce_alpha",
+  "setup": {
+   "diamond_type": "scCVD (Diamond Detector Ltd.)",
+   "particle": "241Am alpha 5.486 MeV",
+   "temperature_K": [
+    298,
+    523,
+    573,
+    623
+   ]
+  },
+  "measured": {
+   "298K": {
+    "CCE_holes": 0.982,
+    "res_holes": 0.016,
+    "CCE_electrons": 0.979,
+    "res_electrons": 0.011
+   },
+   "523K": {
+    "CCE_holes": 0.982,
+    "res_holes": 0.021,
+    "CCE_electrons": 0.967,
+    "res_electrons": 0.022
+   },
+   "573K": {
+    "CCE_electrons": 0.938,
+    "res_electrons": 0.026,
+    "holes": "not detected"
+   },
+   "623K": "no detection"
+  },
+  "notes": "Same review: best scCVD resolution 0.309% (0.225% intrinsic) at 5.486 MeV; mu*tau 1e-6..1e-3 cm2/V at RT; Hecht CCE = (mu tau E / w)(1-exp(-w/(mu tau E)))."
+ },
+ {
+  "id": "Betavolt_BV100_claims",
+  "citation": "Betavolt BV100 press claims via World Nuclear News (2024)",
+  "url": "https://world-nuclear-news.org/articles/nuclear-battery-chinese-firm-aiming-for-mass-mark",
+  "kind": "other",
+  "setup": {
+   "isotope": "63Ni",
+   "source_thickness_um": 2,
+   "converter": "single-crystal diamond semiconductor 10 um thick, 63Ni sheet between two converters",
+   "size_mm": "15x15x5"
+  },
+  "measured": {
+   "Pout_W": 0.0001,
+   "V": 3.0
+  },
+  "notes": "COMPANY CLAIM, not peer-reviewed; no I-V, activity or efficiency disclosed. Do NOT use as a fit target; only as a plausibility ceiling check."
+ }
+]
