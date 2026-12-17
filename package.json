@@ -1,0 +1,32 @@
+{
+  "name": "diamond-betavoltaic-lab",
+  "version": "2.1.0",
+  "description": "Validated real-time virtual lab for diamond betavoltaic (nuclear diamond) batteries: electron Monte Carlo, diamond device physics and a 3D lab with virtual instruments.",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test/smoke.js",
+    "validate:transport": "node validation/validate_transport.js --quick",
+    "validate:nims": "node validation/refit.js",
+    "validate:membrane": "node validation/memb.js",
+    "serve": "npx --yes serve .",
+    "validate:scenarios": "node validation/scenarios.js"
+  },
+  "keywords": [
+    "betavoltaic",
+    "nuclear battery",
+    "diamond",
+    "monte carlo",
+    "electron transport",
+    "semiconductor device",
+    "simulation",
+    "open science"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/k-devvv/NDB--Nanon-Diamond-Battery-"
+  }
+}

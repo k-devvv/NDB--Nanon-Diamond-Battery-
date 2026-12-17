@@ -24,7 +24,7 @@ const DEVS = {
 // NIMS dark current was fitted together with ideality n=5 so that Voc = 4.26 V at 15 keV, 1 nA. Changing n re-anchors J0 to the same point.
 const J0C = 9.226e-18 * Math.exp(4.26 / (5 * 0.025852));
 const STATIONS = [
-  ['source', 'Glovebox'], ['diode', 'MPCVD reactor'], ['iv', 'Probe station'], ['ebic', 'SEM + EBIC'], ['alpha', 'Alpha chain'], ['prod', 'Production'], ['valid', 'Validation']
+  ['source', 'Glovebox'], ['diode', 'MPCVD reactor'], ['iv', 'Probe station'], ['ebic', 'SEM + EBIC'], ['alpha', 'Alpha chain'], ['prod', 'Production'], ['field', 'Field test'], ['valid', 'Validation']
 ];
 const S = { station: 'source', accs: {}, acc: null, chunks: [], lastEval: 0, res: null, gen: null, cfg: null, busy: false, tracks: [] };
 
@@ -53,7 +53,9 @@ function labels() {
   $('ibO').textContent = eng(Math.pow(10, +$('ib').value), 'A', 2);
   $('dthO').textContent = $('dth').value + ' µm'; $('biasO').textContent = $('bias').value + ' V';
   $('mthO').textContent = Math.pow(10, +$('mth').value).toExponential(1) + ' cm²/V'; $('mteO').textContent = Math.pow(10, +$('mte').value).toExponential(1) + ' cm²/V';
-  $('specO').textContent = fmt(+$('spec').value) + '%'; $('d0O').textContent = fmt(Math.pow(10, +$('d0').value) - 1, 0) + ' per cm²';
+  $('specO').textContent = fmt(+$('spec').value) + '%';
+  $('faO').textContent = fmt(Math.pow(10, +$('fa').value), 1) + ' cm²'; $('fyO').textContent = $('fy').value + ' years'; $('ftO').textContent = $('ft').value + ' °C';
+  $('fsfO').textContent = 'SF' + $('fsf').value; $('fovO').textContent = fmt(+$('fov').value, 1) + ' mJ'; $('d0O').textContent = fmt(Math.pow(10, +$('d0').value) - 1, 0) + ' per cm²';
   const act = SIM.activity(sp.iso, sp.ts, sp.enr);
   $('rAct').textContent = fmt(act / CI * 1e3, 1) + ' mCi/cm²';
   $('rPdec').textContent = eng(act * SIM.ISO[sp.iso].mean * 1e3 * q, 'W/cm²');
@@ -76,7 +78,7 @@ function stepMC() {
   const cfg = isoConfig(), A = accFor(cfg); S.cfg = cfg; S.acc = A;
   if (A.N < TARGET) {
     const before = A.layers ? cfg.dev.reduce((s, i) => s + A.layers[i].e, 0) : 0;
-    const r = A.step(600, 5); if (r.tracks) S.tracks = r.tracks.concat(S.tracks).slice(0, 60);
+    const t0 = performance.now(), r = A.step(600, 5), dt = performance.now() - t0; S.rate = S.rate ? 0.8 * S.rate + 0.2 * (600 / dt * 1000) : 600 / dt * 1000; if (r.tracks) S.tracks = r.tracks.concat(S.tracks).slice(0, 60);
     const after = cfg.dev.reduce((s, i) => s + A.layers[i].e, 0); A.chunk.push((after - before) / 600);
     return true;
   }
@@ -96,10 +98,10 @@ function evaluate() {
   $('kF').textContent = fmt(r.FF, 3); $('kFs').textContent = d.s.type === 'pn' ? 'Ideality ' + fmt(d.s.nx, 1) + ', fitted to NIMS fill factors' : 'Thermionic emission, ideality ' + fmt(d.s.nTE, 1);
   $('kP').textContent = eng(r.Pm * faces, 'W'); $('kPs').textContent = (faces === 2 ? 'Two cells, ' : 'One cell, ') + eng(r.Isc, 'A/cm²') + ' each';
   $('kE').textContent = pct(r.Pm * faces / Pdec, 2); $('kEs').textContent = 'Of ' + eng(Pdec, 'W/cm²') + ' decay power';
-  $('mcN').textContent = A.N.toLocaleString() + ' electrons' + (A.N < TARGET ? ' · running' : ' · converged ±' + pct(rel, 1));
+  $('mcN').textContent = A.N.toLocaleString() + ' electrons' + (A.N < TARGET ? ' · running at ' + fmt((S.rate || 0) / 1000, 0) + 'k electrons/s' : ' · converged ±' + pct(rel, 1) + ' · ' + fmt((S.rate || 0) / 1000, 0) + 'k electrons/s');
   budget(r, faces);
   if (S.station !== 'ebic' && S.station !== 'alpha' && !S.ivData) drawIV();
-  if (S.station !== 'ebic' && S.station !== 'alpha') drawDepth();
+  if (S.station === 'field') runField(); else if (S.station !== 'ebic' && S.station !== 'alpha') drawDepth();
 }
 function budget(r, faces) {
   const A = S.acc, cfg = S.cfg, E = A.Einit, L = A.layers, src = cfg.src;
@@ -297,6 +299,32 @@ async function runValidation() {
   renderV(); busy(false, 'Validation complete.');
 }
 
+// ---------------- field test (real parts)
+function fieldCell() {
+  const d = devParams(), Tc = +$('ft').value, s = Object.assign({}, d.s, { T: Tc + 273.15 }), r = DEV.iv(DEV.setup(s), S.gen, { n: 160 }), f = S.cfg.faces;
+  return { P: r.Pm * f, Vm: r.Vm, Im: r.Jm * f };
+}
+function runField() {
+  if (!S.gen) return; const sp = srcParams(), half = SIM.ISO[sp.iso].half, cell = fieldCell(), area = Math.pow(10, +$('fa').value);
+  const opt = { area, years: +$('fy').value, half, T: +$('ft').value, sf: +$('fsf').value, payload: 12, overhead_mJ: +$('fov').value };
+  const e = SCN.evaluate(cell, opt), P = SCN.PARTS;
+  $('fC').textContent = e.clock.ok ? 'Runs (' + fmt(e.clock.margin, 1) + '× margin)' : 'Needs ' + fmt(e.clock.areaNeeded, 2) + ' cm²';
+  $('fS').textContent = e.standard.ok ? 'Runs' : 'Needs ' + fmt(e.standard.areaNeeded, 0) + ' cm²';
+  $('fG').textContent = e.gated.avail > 0 ? fmt(e.gated.perDay, e.gated.perDay < 10 ? 1 : 0) + ' messages/day' : 'Standby exceeds supply';
+  $('fK').textContent = fmt(e.gated.capF * 1e3, 1) + ' mF';
+  const warn = [];
+  if (!e.clock.voltOK) warn.push(`Cell voltage ${fmt(cell.Vm, 2)} V is outside the clock's 1.1–5.5 V range.`);
+  if (!e.gated.storeTempOK) warn.push('The thin-film battery is rated −20 to +70 °C; at this temperature it needs a different storage part.');
+  if (!e.gated.pulseOK) warn.push(`The radio's ${fmt(P.radio.Itx * 1e3, 0)} mA transmit burst is far above the thin-film battery's 300 µA pulse limit, so a ${fmt(e.gated.capF * 1e3, 1)} mF low-leakage capacitor must carry each message.`);
+  if (!e.standard.coldStartOK) warn.push('Cell voltage is below the harvester chip’s 0.6 V cold-start threshold.');
+  $('fW').textContent = warn.join(' ');
+  const pts = []; for (let i = 0; i <= 60; i++) { const a = Math.pow(10, -0.3 + 2 * i / 60), x = SCN.evaluate(cell, Object.assign({}, opt, { area: a })); pts.push([a, Math.max(x.gated.perDay, 0.001)]); }
+  const cur = [[area, Math.max(e.gated.perDay, 0.001)]], ymax = Math.max(1, ...pts.map(p => p[1])) * 1.3;
+  $('sxH').textContent = e.gated.avail > 0 ? `${fmt(area, 1)} cm² sends ${fmt(e.gated.perDay, 1)} LoRa messages a day` : `${fmt(area, 1)} cm² cannot cover standby power`;
+  $('sxN').textContent = `Year ${opt.years}, ${opt.T} °C, SF${opt.sf}: ${fmt(e.gated.air * 1e3, 0)} ms on air per 12-byte message. Standby ${fmt(e.gated.standby * 1e9, 0)} nW (clock 135 nW + gated path + battery self-discharge). The clock alone needs ${fmt(e.clock.areaNeeded, 2)} cm²; a BQ25570 needs ${fmt(e.standard.areaNeeded, 0)} cm² just for its 488 nA quiescent draw.`;
+  chart($('sxc'), { x0: 0.5, x1: 50, xlog: true, y0: 0.001, y1: ymax, ylog: true, xt: [0.5, 1, 5, 10, 50], xf: v => v + ' cm²', yt: [0.01, 0.1, 1, 10, 100].filter(v => v < ymax), yf: v => String(v), lines: [{ p: pts, c: 'var(--acc)', label: 'messages per day' }], dots: [{ p: cur, c: 'var(--ice)', stroke: 'var(--ink)', r: 5 }], xl: 'Source area (both faces used)' });
+}
+
 // ---------------- static tables
 const FLAWS = [
   ['Electrons travelled in straight lines with a 0.62 depth factor and a 1.6× nickel range stretch', 'Single-scattering Monte Carlo (Browning Mott-fitted elastic, Joy–Luo/ICRU-37 stopping); backscatter within a few % of Joy’s database for carbon and nickel, 13–15% under Neubert’s carbon values', 'Fixed'],
@@ -321,6 +349,10 @@ const INSTR = [
   ['Probe station', 'Keysight B2987B', '2 pA range, 0.14 fA rms, 16 s settling (A-series datasheet)', 'Lowest floor; slow sweeps', 'https://www.keysight.com/jp/ja/assets/3120-1574/data-sheets/B2980B-Series-Femto-Picoammeter-and-Electrometer-High-Resistance-Meter.pdf'],
   ['SEM + EBIC', 'ZEISS GeminiSEM 450 + Kleindiek EBIC', '0.02–30 kV, 3 pA–40 nA; amplifier floor 15 fA', 'Mono-energetic beam ≠ isotope spectrum; Faraday-cup accuracy', 'https://www.kleindiek.com/products/add-on-tools/ebic-analog'],
   ['Alpha chain', 'ORTEC AM-1 Am-241, Cremat CR-110, ORTEC 672, EASY-MCA-8k', 'CR-110: 200 e⁻ + 4 e⁻/pF; MCA INL ≤0.025%', 'Peak width and channel size limit CCE precision to ~0.1%', 'https://iris.wiki.triumf.ca/w/images/4/47/CR-110.pdf'],
+  ['Field test', 'Micro Crystal RV-3028-C7 real-time clock', '45 nA at 3 V, 1.1–5.5 V, −40 to +85 °C', 'Smallest continuous load the cell must carry', 'https://www.microcrystal.com/en/products/real-time-clock-rtc-modules/rv-3028-c7/'],
+  ['Field test', 'Semtech SX1276 LoRa transceiver', 'Sleep 0.2 µA; ≈28 mA transmit at +14 dBm', 'Sleep alone exceeds the cell’s output, so the radio must be fully power-gated', 'https://www.semtech.com/products/wireless-rf/lora-transceivers/SX1276'],
+  ['Field test', 'TI BQ25570 harvester power manager', '488 nA quiescent; 0.6 V cold start', 'Needs ≈55 cm² of cell just to stay awake', 'https://www.ti.com/product/BQ25570'],
+  ['Field test', 'Cymbet EnerChip CBC050 thin-film battery', '50 µAh at 3.8 V; ≈4%/year self-discharge; 300 µA pulse limit; −20 to +70 °C', 'Cannot supply radio bursts; a capacitor must', 'https://docs.rs-online.com/b286/0900766b810d31ce.pdf'],
   ['Production', 'HORIBA LabRAM HR Evolution', 'Raman/PL mapping, sub-µm confocal', 'Only an indirect proxy for electrical quality', 'https://www.horiba.com/fileadmin/uploads/Scientific/Documents/Raman/labrambro.pdf'],
 ];
 $('ft').innerHTML = FLAWS.map(f => `<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td class="${f[2].startsWith('Fixed') ? (f[2] === 'Fixed' ? 'good' : 'fair') : 'bad'}">${esc(f[2])}</td></tr>`).join('');
@@ -413,6 +445,9 @@ function lab3d() {
   g = station('prod', -1.4, 2.8, 'Production');
   box(3.4, 0.9, 1.4, benchM, 0, 0.45, 0, g); for (let i = 0; i < 12; i++) box(0.18, 0.02, 0.18, M(0xbfefff, { transparent: true, opacity: 0.7 }), -1.2 + (i % 6) * 0.35, 0.92, -0.3 + Math.floor(i / 6) * 0.35, g);
   box(0.9, 1.1, 0.9, M(0xe6ecec), 1.2, 1.45, 0, g);
+  g = station('field', 8.4, 2.6, 'Field test');
+  cyl(0.06, 1.6, steel, 0, 0.8, 0, g); box(0.7, 0.5, 0.35, M(0xe6ecec), 0, 1.75, 0, g); cyl(0.02, 0.9, dark, 0.25, 2.45, 0, g);
+  box(0.5, 0.06, 0.5, M(0x2c6e7a, { emissive: 0x0e2a30 }), 0, 2.04, 0, g); box(1.4, 0.06, 1.0, M(0x3a4d50), 0, 0.03, 0, g);
   g = station('valid', 4.6, 2.8, 'Validation');
   box(3, 0.9, 1.3, benchM, 0, 0.45, 0, g); box(1.6, 0.9, 0.05, screen(0x0d3c45), 0, 1.45, -0.2, g); box(0.5, 0.5, 0.3, dark, -1.0, 1.15, 0, g);
   // raycast selection
@@ -443,11 +478,12 @@ function select(id) {
 $('chips').innerHTML = STATIONS.map(([id, n]) => `<button type="button" data-id="${id}" aria-pressed="${id === 'source'}">${esc(n)}</button>`).join('');
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(b.dataset.id); });
 ['ts', 'enr', 't2', 'N2', 'tq', 'sf', 'nx', 'pb', 'T', 'area', 'ib', 'dth', 'bias', 'mth', 'mte', 'spec', 'd0'].forEach(id => $(id).addEventListener('input', () => { labels(); S.ivData = null; clearTimeout(S.tm); S.tm = setTimeout(evaluate, 60); }));
+['fa', 'fy', 'ft', 'fsf', 'fov'].forEach(id => $(id).addEventListener('input', () => { labels(); clearTimeout(S.tf); S.tf = setTimeout(runField, 30); }));
 ['iso', 'geo'].forEach(id => $(id).addEventListener('change', () => { labels(); evaluate(); }));
 $('dev').addEventListener('change', () => { setDevSliders($('dev').value); labels(); evaluate(); });
 $('bIV').addEventListener('click', runIV); $('bEB').addEventListener('click', runEBIC); $('bAL').addEventListener('click', runAlpha); $('bHE').addEventListener('click', runHecht);
 $('bBatch').addEventListener('click', runBatch); $('bAge').addEventListener('click', runAge); $('bVal').addEventListener('click', runValidation);
-const ro = new ResizeObserver(() => { drawIV(); if (S.station !== 'ebic' && S.station !== 'alpha') drawDepth(); drawMC(); }); ro.observe(document.body);
+const ro = new ResizeObserver(() => { drawIV(); if (S.station === 'field') runField(); else if (S.station !== 'ebic' && S.station !== 'alpha') drawDepth(); drawMC(); }); ro.observe(document.body);
 
 setDevSliders('nims'); labels();
 try { S.lab = lab3d(); } catch (e) { console.error(e); const l = $('loading'); if (l) l.textContent = '3D view unavailable; every instrument still works.'; }
