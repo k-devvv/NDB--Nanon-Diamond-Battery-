@@ -6,9 +6,9 @@
   const PARTS = {
     rtc: { name: 'Micro Crystal RV-3028-C7 real-time clock', I: 45e-9, Vref: 3.0, Vmin: 1.1, Vmax: 5.5, Tmin: -40, Tmax: 85,
       src: 'https://www.microcrystal.com/en/products/real-time-clock-rtc-modules/rv-3028-c7/' },
-    radio: { name: 'Semtech SX1276 LoRa transceiver', Isleep: 0.2e-6, Itx: 28e-3, V: 3.0, Vmin: 1.8, Tmin: -40, Tmax: 85, dBm: 14,
+    radio: { name: 'Semtech SX1276 LoRa transceiver', Isleep: 0.2e-6, Itx: 29e-3, V: 3.3, Vmin: 1.8, Tmin: -40, Tmax: 85, dBm: 13, IsleepMax: 1e-6,
       src: 'https://www.semtech.com/products/wireless-rf/lora-transceivers/SX1276' },
-    pmic: { name: 'TI BQ25570 harvester power manager', Iq: 488e-9, Vcold: 0.6, Vstor: 3.0,
+    pmic: { name: 'TI BQ25570 harvester power manager', Iq: 488e-9, VIq: 2.1, Vcold: 0.6, Pcold: 15e-6, Vstor: 3.0,
       src: 'https://www.ti.com/product/BQ25570' },
     store: { name: 'Cymbet EnerChip CBC050 thin-film battery (discontinued)', uAh: 50, V: 3.8, selfPerYr: 0.04, Ipulse: 300e-6, Tmin: -20, Tmax: 70,
       src: 'https://docs.rs-online.com/b286/0900766b810d31ce.pdf' },
@@ -22,7 +22,8 @@
   }
   // cell: { P: max power per cm² of source (W), Vm: maximum-power voltage (V), Im: current per cm² at Vm (A) }
   // opts: { area (cm² of source), years, half (isotope half-life, years), T (°C), sf, payload, overhead_mJ (assumption),
-  //         boostEff (assumption), gatedQ (A, assumed quiescent of a power-gated nanopower path) }
+  //         boostEff (assumption), gatedQ (A, assumed quiescent of a power-gated nanopower path),
+  //         capLeak (A, burst-capacitor leakage at ~3 V; assumption, default 10 nA) }
   function evaluate(cell, o) {
     const decay = Math.pow(2, -(o.years || 0) / o.half), Pcell = cell.P * o.area * decay, Icell = cell.Im * o.area * decay;
     const out = { Pcell, decay, notes: [] };
@@ -33,15 +34,18 @@
     // B) Off-the-shelf harvester chip + radio kept in sleep
     const pm = PARTS.pmic, rad = PARTS.radio;
     const loadB = pm.Iq * pm.Vstor + rad.Isleep * rad.V + rtc.I * rtc.Vref;
-    out.standard = { load: loadB, ok: Pcell * (o.boostEff || 0.6) > loadB, areaNeeded: loadB / ((o.boostEff || 0.6) * cell.P * decay), coldStartOK: cell.Vm * 1.0 >= pm.Vcold };
+    out.standard = { load: loadB, ok: Pcell * (o.boostEff || 0.6) > loadB, areaNeeded: loadB / ((o.boostEff || 0.6) * cell.P * decay),
+      pmicOnlyArea: pm.Iq * pm.VIq / (cell.P * decay), // the chip alone, at its datasheet test condition, no conversion loss
+      coldStartArea: pm.Pcold / (cell.P * decay), coldStartOK: cell.Vm >= pm.Vcold && Pcell >= pm.Pcold };
     // C) Power-gated radio + nanopower path; radio fully off between messages
     const air = loraAirtime(o.sf || 7, 125e3, o.payload || 12), Emsg = rad.Itx * rad.V * air + (o.overhead_mJ == null ? 1 : o.overhead_mJ) * 1e-3;
     const st = PARTS.store, leak = st.uAh * 1e-6 * 3600 * st.V * st.selfPerYr / YR; // W, average self-discharge
-    const standby = rtc.I * rtc.Vref + (o.gatedQ == null ? 20e-9 : o.gatedQ) * 3.0 + leak;
+    const capLeak = (o.capLeak == null ? 10e-9 : o.capLeak) * 3.0;
+    const standby = rtc.I * rtc.Vref + (o.gatedQ == null ? 20e-9 : o.gatedQ) * 3.0 + leak + capLeak;
     const avail = Pcell * (o.boostEff || 0.6) - standby;
     const capF = rad.Itx * air / 0.5; // capacitor to carry the TX burst with a 0.5 V droop
     out.gated = { air, Emsg, standby, avail, interval: avail > 0 ? Emsg / avail : Infinity, perDay: avail > 0 ? 86400 * avail / Emsg : 0, capF,
-      pulseOK: rad.Itx <= st.Ipulse, storeTempOK: tempOK(st), leak };
+      pulseOK: rad.Itx <= st.Ipulse, storeTempOK: tempOK(st), leak, capLeak };
     return out;
   }
   root.SCN = { PARTS, loraAirtime, evaluate };

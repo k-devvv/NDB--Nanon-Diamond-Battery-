@@ -1,6 +1,6 @@
 {
   "name": "diamond-betavoltaic-lab",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Validated real-time virtual lab for diamond betavoltaic (nuclear diamond) batteries: electron Monte Carlo, diamond device physics and a 3D lab with virtual instruments.",
   "private": true,
   "license": "MIT",
@@ -13,7 +13,8 @@
     "validate:nims": "node validation/refit.js",
     "validate:membrane": "node validation/memb.js",
     "serve": "npx --yes serve .",
-    "validate:scenarios": "node validation/scenarios.js"
+    "validate:scenarios": "node validation/scenarios.js",
+    "validate:design": "node validation/design_study.js"
   },
   "keywords": [
     "betavoltaic",

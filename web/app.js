@@ -55,7 +55,7 @@ function labels() {
   $('mthO').textContent = Math.pow(10, +$('mth').value).toExponential(1) + ' cm²/V'; $('mteO').textContent = Math.pow(10, +$('mte').value).toExponential(1) + ' cm²/V';
   $('specO').textContent = fmt(+$('spec').value) + '%';
   $('faO').textContent = fmt(Math.pow(10, +$('fa').value), 1) + ' cm²'; $('fyO').textContent = $('fy').value + ' years'; $('ftO').textContent = $('ft').value + ' °C';
-  $('fsfO').textContent = 'SF' + $('fsf').value; $('fovO').textContent = fmt(+$('fov').value, 1) + ' mJ'; $('d0O').textContent = fmt(Math.pow(10, +$('d0').value) - 1, 0) + ' per cm²';
+  $('fsfO').textContent = 'SF' + $('fsf').value; $('fovO').textContent = fmt(+$('fov').value, 1) + ' mJ'; $('fbeO').textContent = fmt(+$('fbe').value * 100, 0) + '%'; $('fgqO').textContent = $('fgq').value + ' nA'; $('fclO').textContent = fmt(Math.pow(10, +$('fcl').value) - 1, 0) + ' nA'; $('d0O').textContent = fmt(Math.pow(10, +$('d0').value) - 1, 0) + ' per cm²';
   const act = SIM.activity(sp.iso, sp.ts, sp.enr);
   $('rAct').textContent = fmt(act / CI * 1e3, 1) + ' mCi/cm²';
   $('rPdec').textContent = eng(act * SIM.ISO[sp.iso].mean * 1e3 * q, 'W/cm²');
@@ -268,11 +268,11 @@ function renderV() {
     return `<tr><td><a href="${esc(r.url)}">${esc(r.exp)}</a></td><td>${esc(r.qty)}</td><td>${esc(f(r.pub))}</td><td>${esc(Number.isFinite(r.sim) ? f(r.sim) : '–')}</td><td class="${cls}">${Number.isFinite(e) ? (e >= 0 ? '+' : '') + pct(e, 1) : '–'}</td><td>${esc(r.role)}</td></tr>`;
   }).join('');
   const ind = VROWS.filter(r => r.role.startsWith(IND) && Number.isFinite(r.sim / r.pub)), ok = ind.filter(r => Math.abs(r.sim / r.pub - 1) <= 0.1).length;
-  if (ind.length) $('vH').textContent = `${ok} of ${ind.length} independent predictions land within 10% of published measurements`;
+  if (ind.length) $('vH').textContent = `${ok} of ${ind.length} independent electron-beam predictions land within 10%. Against real Ni-63 cells the device model over-predicts power by ≈2.5× (voltage too high); see docs/paper.`;
 }
 async function runValidation() {
   busy(true, 'Validation: transport…'); VROWS.length = 0;
-  const U = { joy: 'https://www.classe.cornell.edu/~critten/cesrta/ecloud/doc/DCJoy_database_04_02.doc', neu: 'https://www.ge.infn.it/geant4/temp/mincheol/neubert_1980.pdf', est: 'https://atom.kaeri.re.kr/cgi-bin/w3estar?m=6', shim: 'https://hal.science/hal-04094877v1/document', shim24: 'https://ui.adsabs.harvard.edu/abs/2024IEDL...45...96S/abstract', del: 'https://www.osti.gov/biblio/22590816', bor: 'https://onlinelibrary.wiley.com/doi/abs/10.1002/pssa.201532214' };
+  const U = { joy: 'https://www.classe.cornell.edu/~critten/cesrta/ecloud/doc/DCJoy_database_04_02.doc', neu: 'https://doi.org/10.1002/pssa.2210590104', est: 'https://physics.nist.gov/PhysRefData/Star/Text/ESTAR.html', shim: 'https://doi.org/10.1063/5.0020135', shim24: 'https://doi.org/10.1109/LED.2023.3333803', del: 'https://doi.org/10.1063/1.4954013', bor: 'https://onlinelibrary.wiley.com/doi/abs/10.1002/pssa.201532214' };
   const P = v => pct(v, 1), bs = {};
   for (const [m, E] of [['diamond', 20], ['diamond', 50], ['nickel', 20]]) { await wait(); bs[m + E] = ETR.run({ layers: [{ mat: m, t_um: m === 'nickel' ? 20 : 40 }], beam: { E_keV: E, normal: true }, N: 20000, seed: 5 }).backscatterCoeff; }
   vrow('Joy database, carbon (3 measured sets)', 'Backscatter at 20 keV', 0.057, bs.diamond20, IND + ' (transport)', P, U.joy);
@@ -288,12 +288,12 @@ async function runValidation() {
   for (const E of [10, 15, 20]) vrow('Shimaoka 2020, NIMS p-n', `Fill factor at ${E} keV`, Fm[E], DEV.iv(o, gens[E].g).FF, 'Fitted (ideality 5 and dark current)', v => fmt(v, 3), U.shim);
   for (const E of [5, 10, 20]) vrow('Shimaoka 2020, NIMS p-n', `Voc at ${E} keV`, Vm[E], DEV.iv(o, gens[E].g).Voc, 'Weak check (measured Voc barely changes)', v => fmt(v, 2) + ' V', U.shim);
   for (const E of [10, 20]) { const r = DEV.iv(o, gens[E].g); vrow('Shimaoka 2020, NIMS p-n', `Output ÷ beam power at ${E} keV`, Pm[E], r.Pm / (Ib / area * E * 1e3), 'Consistency check (product of fitted values)', P, U.shim); }
-  { let Tc = NaN; const e300 = DEV.iv(o, gens[15].g).Pm; for (const T of [300, 275, 250, 225, 200, 175, 150, 125, 100, 80]) { const r = DEV.iv(DEV.setup(Object.assign({}, N.s, { T })), gens[15].g); if (r.Pm < e300 / 2) { Tc = T; break; } } vrow('Shimaoka 2024, NIMS p-n', 'Temperature where efficiency halves (published: collapse below 100 K)', 100, Tc, IND + ' (dopant freeze-out)', v => Number.isFinite(v) ? '≈' + Math.round(v) + ' K' : '–', U.shim24); }
+  { let Tc = NaN; const e300 = DEV.iv(o, gens[15].g).Pm; for (const T of [300, 275, 250, 225, 200, 175, 150, 125, 100, 80]) { const r = DEV.iv(DEV.setup(Object.assign({}, N.s, { T })), gens[15].g); if (r.Pm < e300 / 2) { Tc = T; break; } } vrow('Shimaoka 2024, NIMS p-n', 'Temperature where efficiency halves (published: collapse below 100 K)', 100, Tc, 'Weak check (different observables; not counted)', v => Number.isFinite(v) ? '≈' + Math.round(v) + ' K' : '–', U.shim24); }
   renderV(); $('status').textContent = 'Validation: CEA and TISNCM cells…'; await wait();
   { const C = DEVS.cea, c = SIM.beamCfg(20, C.s, C.metal, 5), A = new SIM.Accum(c); A.step(15000); const eta = A.nBack / A.N, g = A.gen([c.dev], 5.19e-9 / q / 0.01), r = DEV.iv(DEV.setup(C.s), g);
     vrow('Delfaure 2016, CEA PIM', 'Short-circuit current, 20 keV, 5.19 nA', 7.12e-6, r.Isc * 0.01, IND + ' (Pt 10 nm assumed)', v => eng(v, 'A'), U.del);
-    vrow('Delfaure 2016, CEA PIM', 'Charge collection (pairs collected ÷ pairs made)', 0.98, r.cce, IND, P, U.del);
-    vrow('Delfaure 2016, CEA PIM', 'Fill factor', 0.80, r.FF, IND + ' (barrier fitted to Voc, area assumed 1 mm²)', v => fmt(v, 3), U.del); }
+    vrow('Delfaure 2016, CEA PIM', 'Charge collection (pairs collected ÷ pairs made)', 0.98, r.cce, 'Same measurement as the current row (not counted twice)', P, U.del);
+    vrow('Delfaure 2016, CEA PIM', 'Fill factor', 0.80, r.FF, 'Consistency check (depends on the barrier fitted to this device’s Voc)', v => fmt(v, 3), U.del); }
   { await wait(); const B = DEVS.tisncm, sB = Object.assign({}, B.s, { t2: 60 }), act = 5 * CI * 1e-3, cfg = SIM.isoCfg({ iso: 'ni63', ts: 2, dev: sB, metal: B.metal, backing: 50, sandwich: false }), A = new SIM.Accum(cfg); A.step(20000);
     const g = A.gen(cfg.dev, act), r = DEV.iv(DEV.setup(sB), g); vrow('Bormashov 2015, TISNCM', 'Power at 5 mCi/cm² Ni-63', 3e-9, r.Pm, 'Not independent (barrier and doping chosen against this point)', v => eng(v, 'W/cm²'), U.bor); }
   renderV(); busy(false, 'Validation complete.');
@@ -306,17 +306,17 @@ function fieldCell() {
 }
 function runField() {
   if (!S.gen) return; const sp = srcParams(), half = SIM.ISO[sp.iso].half, cell = fieldCell(), area = Math.pow(10, +$('fa').value);
-  const opt = { area, years: +$('fy').value, half, T: +$('ft').value, sf: +$('fsf').value, payload: 12, overhead_mJ: +$('fov').value };
+  const opt = { area, years: +$('fy').value, half, T: +$('ft').value, sf: +$('fsf').value, payload: 12, overhead_mJ: +$('fov').value, boostEff: +$('fbe').value, gatedQ: +$('fgq').value * 1e-9, capLeak: (Math.pow(10, +$('fcl').value) - 1) * 1e-9 };
   const e = SCN.evaluate(cell, opt), P = SCN.PARTS;
   $('fC').textContent = e.clock.ok ? 'Runs (' + fmt(e.clock.margin, 1) + '× margin)' : 'Needs ' + fmt(e.clock.areaNeeded, 2) + ' cm²';
-  $('fS').textContent = e.standard.ok ? 'Runs' : 'Needs ' + fmt(e.standard.areaNeeded, 0) + ' cm²';
+  $('fS').textContent = e.standard.ok ? 'Runs' : 'Needs ' + fmt(e.standard.areaNeeded, 0) + ' cm² (' + fmt(e.standard.coldStartArea, 0) + ' cm² to cold-start)';
   $('fG').textContent = e.gated.avail > 0 ? fmt(e.gated.perDay, e.gated.perDay < 10 ? 1 : 0) + ' messages/day' : 'Standby exceeds supply';
   $('fK').textContent = fmt(e.gated.capF * 1e3, 1) + ' mF';
   const warn = [];
   if (!e.clock.voltOK) warn.push(`Cell voltage ${fmt(cell.Vm, 2)} V is outside the clock's 1.1–5.5 V range.`);
   if (!e.gated.storeTempOK) warn.push('The thin-film battery is rated −20 to +70 °C; at this temperature it needs a different storage part.');
   if (!e.gated.pulseOK) warn.push(`The radio's ${fmt(P.radio.Itx * 1e3, 0)} mA transmit burst is far above the thin-film battery's 300 µA pulse limit, so a ${fmt(e.gated.capF * 1e3, 1)} mF low-leakage capacitor must carry each message.`);
-  if (!e.standard.coldStartOK) warn.push('Cell voltage is below the harvester chip’s 0.6 V cold-start threshold.');
+  if (!e.standard.coldStartOK) warn.push(`The harvester chip needs 0.6 V and 15 µW to cold-start (≈${fmt(e.standard.coldStartArea, 0)} cm² of this cell), so it only works from pre-charged storage.`);
   $('fW').textContent = warn.join(' ');
   const pts = []; for (let i = 0; i <= 60; i++) { const a = Math.pow(10, -0.3 + 2 * i / 60), x = SCN.evaluate(cell, Object.assign({}, opt, { area: a })); pts.push([a, Math.max(x.gated.perDay, 0.001)]); }
   const cur = [[area, Math.max(e.gated.perDay, 0.001)]], ymax = Math.max(1, ...pts.map(p => p[1])) * 1.3;
@@ -342,33 +342,33 @@ const FLAWS = [
   ['Ni-63 emission reference was a simulation, not a measurement', 'No measured emission-vs-thickness data found; transport gives 1.70 µW/cm² per face at saturation', 'Open'],
 ];
 const INSTR = [
-  ['Glovebox', 'MBRAUN LABmaster pro + Hidex 300 SL LSC', '<1 ppm O₂/H₂O; NIST SRM 4226d Ni-63 standard ±0.84%', 'Activity uncertainty flows straight into efficiency', 'https://www.hidex.com/material/hidex-wipe-testing'],
+  ['Glovebox', 'MBRAUN LABmaster pro + Hidex 300 SL LSC', '<1 ppm O₂/H₂O; NIST SRM 4226d Ni-63 standard ±0.84%', 'Activity uncertainty flows straight into efficiency', 'https://tsapps.nist.gov/srmext/certificates/4226d.pdf'],
   ['MPCVD reactor', 'Seki Diamond SDS6K', '6 kW, 2.45 GHz, 10–220 Torr', 'Background nitrogen sets compensation and lifetime', 'https://cornestech.co.jp/wp-content/uploads/2025/07/SDS6K_catalogue.pdf'],
   ['Probe station', 'Lake Shore CRX-VF', '10–420 K, ±10 mK, >100 GΩ isolation', 'Unguarded leakage up to 10 pA per volt', 'https://www.lakeshore.com/products/categories/specification/material-characterization-products/cryogenic-probe-stations/model-crx-vf-cryogenic-probe-station'],
-  ['Probe station', 'Keithley 4200A-SCS + 4200-PA', '1 pA range ±(1% + 10 fA); 0.2% of range noise; τ = RC settling', 'Isc of sub-mm² mesas sits at the floor', 'https://www.nanofab.utah.edu/wp-content/uploads/2022/12/4200-SCS-TechDataSht_RevM.pdf.pdf'],
+  ['Probe station', 'Keithley 4200A-SCS + 4200-PA', '1 pA range ±(1% + 10 fA); 0.2% of range noise; τ = RC settling', 'Isc of sub-mm² mesas sits at the floor', 'https://www.tek.com/en/datasheet/4200a-scs-parameter-analyzer-datasheet'],
   ['Probe station', 'Keysight B2987B', '2 pA range, 0.14 fA rms, 16 s settling (A-series datasheet)', 'Lowest floor; slow sweeps', 'https://www.keysight.com/jp/ja/assets/3120-1574/data-sheets/B2980B-Series-Femto-Picoammeter-and-Electrometer-High-Resistance-Meter.pdf'],
   ['SEM + EBIC', 'ZEISS GeminiSEM 450 + Kleindiek EBIC', '0.02–30 kV, 3 pA–40 nA; amplifier floor 15 fA', 'Mono-energetic beam ≠ isotope spectrum; Faraday-cup accuracy', 'https://www.kleindiek.com/products/add-on-tools/ebic-analog'],
   ['Alpha chain', 'ORTEC AM-1 Am-241, Cremat CR-110, ORTEC 672, EASY-MCA-8k', 'CR-110: 200 e⁻ + 4 e⁻/pF; MCA INL ≤0.025%', 'Peak width and channel size limit CCE precision to ~0.1%', 'https://iris.wiki.triumf.ca/w/images/4/47/CR-110.pdf'],
   ['Field test', 'Micro Crystal RV-3028-C7 real-time clock', '45 nA at 3 V, 1.1–5.5 V, −40 to +85 °C', 'Smallest continuous load the cell must carry', 'https://www.microcrystal.com/en/products/real-time-clock-rtc-modules/rv-3028-c7/'],
-  ['Field test', 'Semtech SX1276 LoRa transceiver', 'Sleep 0.2 µA; ≈28 mA transmit at +14 dBm', 'Sleep alone exceeds the cell’s output, so the radio must be fully power-gated', 'https://www.semtech.com/products/wireless-rf/lora-transceivers/SX1276'],
-  ['Field test', 'TI BQ25570 harvester power manager', '488 nA quiescent; 0.6 V cold start', 'Needs ≈55 cm² of cell just to stay awake', 'https://www.ti.com/product/BQ25570'],
+  ['Field test', 'Semtech SX1276 LoRa transceiver', 'Sleep 0.2 µA typ (1 µA max); 29 mA transmit at +13 dBm, 3.3 V', 'Sleep alone exceeds the cell’s output, so the radio must be fully power-gated', 'https://www.semtech.com/products/wireless-rf/lora-transceivers/SX1276'],
+  ['Field test', 'TI BQ25570 harvester power manager', '488 nA quiescent (at 2.1 V); cold start needs 0.6 V and 15 µW', 'The chip alone equals ≈16 cm² of cell; cold start needs ≈230 cm²', 'https://www.ti.com/product/BQ25570'],
   ['Field test', 'Cymbet EnerChip CBC050 thin-film battery', '50 µAh at 3.8 V; ≈4%/year self-discharge; 300 µA pulse limit; −20 to +70 °C', 'Cannot supply radio bursts; a capacitor must', 'https://docs.rs-online.com/b286/0900766b810d31ce.pdf'],
   ['Production', 'HORIBA LabRAM HR Evolution', 'Raman/PL mapping, sub-µm confocal', 'Only an indirect proxy for electrical quality', 'https://www.horiba.com/fileadmin/uploads/Scientific/Documents/Raman/labrambro.pdf'],
 ];
-$('ft').innerHTML = FLAWS.map(f => `<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td class="${f[2].startsWith('Fixed') ? (f[2] === 'Fixed' ? 'good' : 'fair') : 'bad'}">${esc(f[2])}</td></tr>`).join('');
+$('flawT').innerHTML = FLAWS.map(f => `<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td class="${f[2].startsWith('Fixed') ? (f[2] === 'Fixed' ? 'good' : 'fair') : 'bad'}">${esc(f[2])}</td></tr>`).join('');
 $('it').innerHTML = INSTR.map(i => `<tr><td>${esc(i[0])}</td><td><a href="${esc(i[4])}">${esc(i[1])}</a></td><td>${esc(i[2])}</td><td>${esc(i[3])}</td></tr>`).join('');
 const SRC = [
-  ['Shimaoka et al. 2020, ultrahigh conversion efficiency of a diamond p-n betavoltaic (NIMS)', 'https://hal.science/hal-04094877v1/document'],
-  ['Shimaoka et al. 2024, temperature dependence (IEEE EDL)', 'https://ui.adsabs.harvard.edu/abs/2024IEDL...45...96S/abstract'],
-  ['Delfaure et al. 2016, single-crystal diamond PIM betavoltaic (CEA)', 'https://www.osti.gov/biblio/22590816'],
+  ['Shimaoka et al. 2020, ultrahigh conversion efficiency of a diamond p-n betavoltaic (NIMS)', 'https://doi.org/10.1063/5.0020135'],
+  ['Shimaoka et al. 2024, temperature dependence (IEEE EDL)', 'https://doi.org/10.1109/LED.2023.3333803'],
+  ['Delfaure et al. 2016, single-crystal diamond PIM betavoltaic (CEA)', 'https://doi.org/10.1063/1.4954013'],
   ['Bormashov et al. 2015, Ni-63 Schottky microbattery (TISNCM)', 'https://onlinelibrary.wiley.com/doi/abs/10.1002/pssa.201532214'],
   ['Bormashov et al. 2018, 200-cell Ni-63 diamond battery', 'https://www.sciencedirect.com/science/article/abs/pii/S0925963517307495'],
   ['Joy, A Database of Electron–Solid Interactions (2004)', 'https://www.classe.cornell.edu/~critten/cesrta/ecloud/doc/DCJoy_database_04_02.doc'],
-  ['Neubert & Rogaschewski 1980, electron backscatter coefficients', 'https://www.ge.infn.it/geant4/temp/mincheol/neubert_1980.pdf'],
-  ['NIST ESTAR stopping powers and ranges (KAERI mirror)', 'https://atom.kaeri.re.kr/cgi-bin/w3estar?m=6'],
-  ['Belghachi et al. 2019, Ni-63 source model (arXiv:1903.09098)', 'https://arxiv.org/abs/1903.09098'],
+  ['Neubert & Rogaschewski 1980, electron backscatter coefficients', 'https://doi.org/10.1002/pssa.2210590104'],
+  ['NIST ESTAR stopping powers and ranges (KAERI mirror)', 'https://physics.nist.gov/PhysRefData/Star/Text/ESTAR.html'],
+  ['Belghachi et al. 2019, Ni-63 source model (arXiv:1903.09098)', 'https://doi.org/10.12693/APhysPolA.137.324'],
   ['Hirano et al. 2018, scCVD diamond µτ by alpha CCE', 'https://onlinelibrary.wiley.com/doi/full/10.1002/pssa.201800333'],
-  ['Betavoltaic device overview (Wikipedia)', 'https://en.wikipedia.org/wiki/Betavoltaic_device'],
+  ['Betavoltaic device overview (Wikipedia)', 'https://doi.org/10.1080/26941112.2025.2601399'],
 ];
 $('srcs').innerHTML = SRC.map(s => `<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join('');
 $('verdict').textContent = 'Collection of 97–99% is reachable in this lab: a 6 µm intrinsic membrane with a Pt Schottky contact collects about 99% of Ni-63 charge at maximum power, and about 89% of small cells meet a 97% spec. That does not make it the best battery: it converts only about 3% of decay energy, the same range as the NIMS p-n diode (2.6–3.3%, about 4% if its losses are resistive). The engines fit the NIMS beam data closely and independently predict the CEA membrane’s current, collection and fill factor within a few percent; they miss the low-temperature collapse by about 50 K. This is a tool for planning experiments, not a replacement for them: barrier heights, lifetimes, dark I-V and source activity have to be measured on real cells.';
@@ -478,7 +478,7 @@ function select(id) {
 $('chips').innerHTML = STATIONS.map(([id, n]) => `<button type="button" data-id="${id}" aria-pressed="${id === 'source'}">${esc(n)}</button>`).join('');
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(b.dataset.id); });
 ['ts', 'enr', 't2', 'N2', 'tq', 'sf', 'nx', 'pb', 'T', 'area', 'ib', 'dth', 'bias', 'mth', 'mte', 'spec', 'd0'].forEach(id => $(id).addEventListener('input', () => { labels(); S.ivData = null; clearTimeout(S.tm); S.tm = setTimeout(evaluate, 60); }));
-['fa', 'fy', 'ft', 'fsf', 'fov'].forEach(id => $(id).addEventListener('input', () => { labels(); clearTimeout(S.tf); S.tf = setTimeout(runField, 30); }));
+['fa', 'fy', 'ft', 'fsf', 'fov', 'fbe', 'fgq', 'fcl'].forEach(id => $(id).addEventListener('input', () => { labels(); clearTimeout(S.tf); S.tf = setTimeout(runField, 30); }));
 ['iso', 'geo'].forEach(id => $(id).addEventListener('change', () => { labels(); evaluate(); }));
 $('dev').addEventListener('change', () => { setDevSliders($('dev').value); labels(); evaluate(); });
 $('bIV').addEventListener('click', runIV); $('bEB').addEventListener('click', runEBIC); $('bAL').addEventListener('click', runAlpha); $('bHE').addEventListener('click', runHecht);

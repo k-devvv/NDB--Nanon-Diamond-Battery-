@@ -35,7 +35,7 @@
         "recommended_relative_humidity": {"value": "<50", "unit": "%RH", "status": "sourced", "note": "Tek app note"},
         "triboelectric_cable_noise_worst_case": {"value": "tens of nA (non-low-noise cable under vibration)", "unit": "A", "status": "sourced", "note": "Tek app note; low-noise graphite triax reduces this"}
       },
-      "url": "https://www.nanofab.utah.edu/wp-content/uploads/2022/12/4200-SCS-TechDataSht_RevM.pdf.pdf",
+      "url": "https://www.tek.com/en/datasheet/4200a-scs-parameter-analyzer-datasheet",
       "url_secondary": "https://www.tek.com/en/documents/application-note/optimizing-low-current-measurements-4200a-scs-parameter-analyzer",
       "how_used": "Triax/guarded sweeps of the diode in the dark and under the source; extracts leakage, ideality factor, series resistance, Isc, Voc, FF, Pmax.",
       "what_it_limits": "Offset of 10-30 fA plus 0.1-1 % gain error and settling times of seconds to minutes on the 1-100 pA ranges set the floor for leakage and for Isc of small (<1 mm^2) mesas."
@@ -77,7 +77,7 @@
         "max_power": {"value": 2.2, "unit": "W", "status": "sourced"},
         "max_reading_rate": {"value": 2080, "unit": "readings/s to memory at 0.01 NPLC", "status": "sourced"}
       },
-      "url": "https://xdevs.com/doc/Keithley/6430/SPEC-6430_F_Oct_2011.pdf",
+      "url": "https://www.tek.com/en/support/datasheets-manuals-software-downloads?model=6430",
       "how_used": "Second-instrument verification of fA-level dark current; reads Faraday-cup beam current for EBIC/e-beam betavoltaic normalisation.",
       "what_it_limits": "~400 aA p-p noise sets the practical dark-current floor; 1 pA range limits dynamic range so Isc and leakage often need different ranges (range-change transients)."
     },
@@ -100,7 +100,7 @@
         "battery_runtime": {"value": 5, "unit": "h typical (95 Wh Li-ion)", "status": "uncertain", "note": "B2987A figure"}
       },
       "url": "https://www.keysight.com/jp/ja/assets/3120-1574/data-sheets/B2980B-Series-Femto-Picoammeter-and-Electrometer-High-Resistance-Meter.pdf",
-      "url_secondary": "https://xdevs.com/doc/HP_Agilent_Keysight/5991-4878EN%20English%20_%202014-09-01%20_%20PDF%201.42%20MB%20c20140825%20%5B16%5D.pdf",
+      "url_secondary": "https://www.keysight.com/us/en/assets/7018-04484/data-sheets/5991-4878.pdf",
       "how_used": "Zero-bias Isc vs time under the sealed source (ageing runs), reverse leakage floor at high field, insulation checks of fixtures.",
       "what_it_limits": "~0.14 fA rms noise and 3 fA offset are the lowest current floor in the lab; 16 s settling on the 2 pA range limits points per sweep."
     },
@@ -138,7 +138,7 @@
         "probe_count": {"value": "4 (implied by PB4 name; not stated on spec page)", "unit": "", "status": "uncertain"},
         "vacuum_capability": {"value": "not_stated (gas valves for atmosphere control)", "unit": "", "status": "uncertain"}
       },
-      "url": "https://linkamscientific.squarespace.com/hfs600e-pb4-specifications",
+      "url": "https://www.linkam.co.uk/hfs600e-pb4-specifications",
       "how_used": "Accelerated-ageing and high-T I-V (300-873 K) of bare diodes and encapsulated cells.",
       "what_it_limits": "Probe/insulator leakage rises with temperature, so the high-T leakage floor is fixture-limited, not instrument-limited; no high vacuum means oxidation of contacts/H-termination above ~400 °C (general diamond knowledge, not from this page)."
     },
@@ -233,7 +233,7 @@
       },
       "url": "https://diamondabrasivesaustralia.com.au/docs/elsc-electronic-grade-datasheet.pdf",
       "url_secondary": "https://e6cvd.com/media/wysiwyg/pdf/E6_CVD_Diamond_Handbook.pdf",
-      "url_tertiary": "https://www.coherent.com/content/dam/coherent/site/en/resources/datasheet/optics/single-crystal-diamod-electronic-grade.pdf",
+      "url_alt_supplier_Coherent": "https://www.coherent.com/content/dam/coherent/site/en/resources/datasheet/optics/single-crystal-diamod-electronic-grade.pdf",
       "note": "Vertical p-n devices of Shimaoka et al. used HPHT Ib (111) substrates; vertical p-i-n needs a conductive p+ (B-doped HPHT) substrate. Intrinsic ELSC plates suit Schottky/m-i-p devices or a drift layer.",
       "how_used": "Starting material; incoming inspection by Raman/PL, birefringence imaging and alpha CCE.",
       "what_it_limits": "Dislocations/strain (birefringence not guaranteed) and residual N/B set leakage, lifetime and maximum CCE; small plate size (<=6.5 mm) caps device area and therefore total current per die."
@@ -258,7 +258,7 @@
       },
       "url": "https://isotopes.gov/sites/default/files/2025-02/Nickel-63%20Product%20Information.pdf",
       "url_secondary": "https://ehs.oregonstate.edu/sites/ehs.oregonstate.edu/files/pdf/rso/data_sheet_ni63.pdf",
-      "url_tertiary": "https://iint.nuaa.edu.cn/_upload/article/files/22/30/197c60be491a9a715ce7f0e7cedf/f393de31-7af9-4566-89e9-18cf0bbf3e0f.pdf",
+      "url_tertiary": "https://doi.org/10.1007/s10967-014-3879-2",
       "how_used": "Placed face-down on the diode (gap < few um, in vacuum or inert gas) for Isc/Voc/Pmax; also stacked in multilayer prototypes (Bormashov 2018: 2 um Ni-63 between 200 diamond converters, ~1 uW, 10 uW/cm^3).",
       "what_it_limits": "Self-absorption caps emitted flux (~10^8 beta/s/cm^2), so Isc is ~1-50 nA/cm^2; activity non-uniformity and source-device gap dominate run-to-run Isc variance."
     },
@@ -277,7 +277,7 @@
         "lsc_efficiency": {"value": "~95", "unit": "%", "status": "sourced"}
       },
       "url": "https://ehs.umich.edu/wp-content/uploads/2016/04/Carbon-14.pdf",
-      "url_secondary": "https://en.wikipedia.org/wiki/Diamond_battery",
+      "url_secondary": "https://www.nndc.bnl.gov/nudat3/",
       "how_used": "Higher-energy betas penetrate tens of um of diamond, so a thicker i-layer is needed; activity per area is low because of the 5730 y half-life.",
       "what_it_limits": "Low specific activity (long half-life) gives very low current density; source activity uncertainty dominates efficiency uncertainty."
     },
@@ -492,7 +492,7 @@
       "references": [
         "https://mdr.nims.go.jp/filesets/6f4c9960-53c8-423e-8e0e-c911a22fd476.md",
         "https://koreascience.kr/article/JAKO201620340965664.pdf",
-        "https://en.wikipedia.org/wiki/Diamond_battery"
+        "https://bristol.ac.uk/news/2024/december/diamond-battery-media-release.html"
       ]
     },
     {
@@ -594,7 +594,7 @@
       "extracts": ["total activity (Bq)", "areal activity (Bq/cm^2)", "emitted flux and power"],
       "references": [
         "https://tsapps.nist.gov/srmext/certificates/4226d.pdf",
-        "https://iint.nuaa.edu.cn/_upload/article/files/22/30/197c60be491a9a715ce7f0e7cedf/f393de31-7af9-4566-89e9-18cf0bbf3e0f.pdf",
+        "https://doi.org/10.1007/s10967-014-3879-2",
         "https://koreascience.kr/article/JAKO201620340965664.pdf"
       ]
     }
@@ -608,12 +608,13 @@
     {
       "item": "Radioactive material licence",
       "detail": "Possession/use licence from the national regulator covering Ni-63 (open plating work and sealed sources), C-14 and the Am-241 check source, with activity limits, named radiation protection officer and approved rooms.",
-      "url": "https://law.resource.org/pub/us/cfr/ibr/inc/iso/iso.2919.1999.pdf"
+      "url": "https://www.nrc.gov/reading-rm/doc-collections/cfr/part030/full-text.html",
+      "note": "Example regulator text (US NRC 10 CFR Part 30); use the national regulator where the lab operates. Ni-63 exempt quantity in 10 CFR 30.71 Schedule B is 10 uCi."
     },
     {
       "item": "Sealed-source design and leak testing",
       "detail": "Finished Ni-63 sources should be classified to ISO 2919 and leak-tested to ISO 9978 methods (wipe tests every 6 months typical), counted by LSC because GM meters barely see Ni-63.",
-      "url": "https://law.resource.org/pub/us/cfr/ibr/inc/iso/iso.9978.1992.pdf"
+      "url": "https://www.iso.org/standard/70598.html"
     },
     {
       "item": "Separated open-source radiochemistry area",

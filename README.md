@@ -1,4 +1,4 @@
-# Nano diamond battery: a validated virtual lab
+# Nano diamond battery: an open virtual lab, checked against experiment
 
 [![Physics tests](https://github.com/k-devvv/NDB--Nanon-Diamond-Battery-/actions/workflows/test.yml/badge.svg)](https://github.com/k-devvv/NDB--Nanon-Diamond-Battery-/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen.svg)
 
@@ -18,6 +18,8 @@ It started as a critique of NDB, Inc.'s "1,000-year nano diamond battery" claims
 
 🎥 **Walkthrough video:** [media/walkthrough.mp4](media/walkthrough.mp4) (95 s: source prep, EBIC sweep, I-V sweep, production batch, alpha spectrum, validation)
 
+📄 **Research paper (v0.2, revised after two adversarial reviews):** [docs/paper/paper.md](docs/paper/paper.md): *Where the energy goes in diamond betavoltaics*. See also the [reviews and responses](docs/paper/RESPONSE.md), the [source credibility audit](docs/SOURCE_AUDIT.md), [governance](GOVERNANCE.md) and the [status and roadmap](ROADMAP.md).
+
 ---
 
 ## Key findings
@@ -25,12 +27,13 @@ It started as a critique of NDB, Inc.'s "1,000-year nano diamond battery" claims
 | Question | Answer from the simulator |
 |---|---|
 | Can charge collection reach 97–99%? | **Yes.** A 6 µm intrinsic diamond membrane with a Pt Schottky contact collects **≈99%** of Ni-63 charge at maximum power. **≈90%** of small cells pass a 97% spec. |
-| Does that make a better battery? | **No.** That cell converts only **≈2.9%** of decay energy to electricity, because its voltage is ≈1.6 V. |
+| Does that make a better battery? | **No.** That cell converts only **≈2.9%** of decay energy to electricity. The voltage per 13 eV pair is the largest loss, and the least certain: real Ni-63 cells measured so far run at ≈1.0–1.1 V, against ≈1.6 V in the model. |
 | What about the best published diamond diode (NIMS p-n)? | It collects only **≈75%** of Ni-63 charge, and its total efficiency is **2.6–4%**. The exact figure depends on dark I-V data that has never been published. |
 | Total efficiency ceiling? | About **3–5%** for real designs. Each electron-hole pair costs ≈13 eV, and the cells give 1.6–4.3 V. |
-| Power density? | Tens of **nanowatts per cm²** for a 2 µm, 20%-enriched Ni-63 source. That is enough for ultra-low-power sensors, not phones or cars. |
+| Power density? | Tens of **nanowatts per cm²** for a 2 µm, 20%-enriched Ni-63 source. Stacked, ≈50 µW/cm³ with 6 µm converters and ≈140 µW/cm³ with 1 µm converters (thinner than any demonstrated). Real stacks so far: ≈10 µW/cm³. Enough for ultra-low-power sensors, not phones or cars. |
 | What limits yield at large area? | Killer defects in the diamond. At 19 defects/cm², 1 mm² cells yield ≈73% and 1 cm² cells yield ≈0%. |
-| What can it run in the real world? | About 1 cm² runs a 45 nA real-time clock directly for decades. A 10 cm² power-gated LoRa sensor sends ≈4 messages a day. A standard harvester chip (BQ25570) needs ≈57 cm² just to stay awake. See [docs/REAL_WORLD_SCENARIOS.md](docs/REAL_WORLD_SCENARIOS.md). |
+| What can it run in the real world? | About 1 cm² runs a 45 nA real-time clock directly for decades. A 10 cm² power-gated LoRa sensor sends 0–3.3 messages a day, depending on storage leakage and converter efficiency. A standard harvester chip (BQ25570) alone uses as much as ≈16 cm² produces, and needs ≈230 cm² to cold-start. See [docs/REAL_WORLD_SCENARIOS.md](docs/REAL_WORLD_SCENARIOS.md). |
+| Is C-14 inside the diamond a good idea? | Each decay leaves a nitrogen atom in the lattice. At 1% C-14 that passes 1 ppm in 300 days, so keep C-14 in a separate source layer (as Bristol/UKAEA do). See the paper, Section 3.4. |
 
 ---
 
@@ -81,7 +84,7 @@ Every row is labelled honestly:
 - **Weak or consistency check:** the row can't really fail.
 - **Independent prediction:** the row was never tuned.
 
-**6 of 8 independent predictions land within 10%** of published measurements.
+**Electron transport:** 3 of 4 independent backscatter measurements within 10%. **Device:** after fitting, it reproduces electron-beam results, but **against the real Ni-63 cells we could model it over-predicts power by ≈2.5×**, almost all from voltage. That miss is reported, not tuned away; see the [paper](docs/paper/paper.md#31-how-well-does-the-model-agree-with-experiment).
 
 | Reference | Quantity | Published | Simulated | Role |
 |---|---|---|---|---|
@@ -89,21 +92,23 @@ Every row is labelled honestly:
 | Joy database (nickel) | Backscatter, 20 keV | 30% | 30% | Independent |
 | Neubert 1980 (carbon) | Backscatter, 20 / 50 keV | 6.4% / 5.5% | 5.5% / 5.1% | Independent (−15% / −8%) |
 | Delfaure 2016 (CEA PIM) | Short-circuit current | 7.12 µA | 7.24 µA | Independent |
-| Delfaure 2016 (CEA PIM) | Charge collection / fill factor | 98% / 0.80 | 98.8% / 0.83 | Independent |
-| Shimaoka 2024 (NIMS) | Low-temperature collapse | < 100 K | ≈ 125 K | Independent (miss) |
+| Delfaure 2016 (CEA PIM) | Charge collection / fill factor | 98% / 0.80 | 98.8% / 0.83 | Same measurement as current / consistency (fitted barrier) |
+| Shimaoka 2024 (NIMS) | Low-temperature collapse | < 100 K | ≈ 125 K | Weak check: different observables (miss) |
 | Shimaoka 2020 (NIMS p-n) | Collection at 5–20 keV, fill factor | (4 + 3 points) | within ±8% | Fitted |
-| Bormashov 2015 (TISNCM) | Power at 5 mCi/cm² Ni-63 | 3.0 nW/cm² | 3.07 nW/cm² | Not independent |
+| Bormashov 2015 (TISNCM) | Power at 5 mCi/cm² Ni-63 | 3.0 nW/cm² | 3.07 nW/cm² | Not independent (fitted) |
+| **Bormashov 2018 (200-cell stack)** | **Power density, 24% Ni-63** | **≈10 µW/cm³ (packaged)** | **24.9 µW/cm³ (active stack)** | **Independent: ≈2.5× high** |
 
 ![Validation table](media/validation-table.png)
 
 Reproduce the fits from the command line (Node 18+, no dependencies):
 
 ```bash
-npm test                      # 18 physics and scenario tests, ~2 s (also run by CI on every push)
+npm test                      # 24 physics, scenario and design-study tests, ~2 s (also run by CI on every push)
 npm run validate:transport    # transport vs backscatter, ranges, Ni-63 emission
 npm run validate:nims         # NIMS diode fit and Ni-63 prediction
 npm run validate:membrane     # membrane designs, collection and yield
-npm run validate:scenarios    # real-world loads: clock, LoRa node, harvester chip
+npm run validate:scenarios    # real-world loads: clock, LoRa node, harvester chip, with sensitivity
+npm run validate:design       # paper design study: periodic stacks, C-14, sensitivity (~75 s)
 ```
 
 ---
@@ -142,6 +147,7 @@ A real cell can match these factors but not beat them under the same assumptions
 - **v1 (`legacy/v1-lab.html`):** a first quick simulation built on straight-line electrons, a made-up surface-loss curve and a forced voltage. Kept for transparency; superseded.
 - **Round 1 critique:** every fudge factor was listed and replaced with physics. Subagents gathered 18 published benchmarks, 24 instrument specs, and a scattering Monte Carlo.
 - **Round 2 red-team audit:** found an inverted carrier direction in Schottky cells, a fill-factor fitting artefact, a "fully depleted" membrane that wasn't, and an overstated validation count. All fixed; see the flaws table in the app.
+- **Round 3 (v2.2):** a research paper, attacked by two independent AI reviewers before publication. They found wrong stack boundary conditions, unrealistic enrichment, an overstated validation count and missing system losses. All accepted and recomputed. A source audit replaced mirror links with DOIs. Governance rules added.
 
 ---
 
@@ -157,9 +163,10 @@ A real cell can match these factors but not beat them under the same assumptions
 src/         transport.js · device.js · sim.js · scenario.js   (simulation engines)
 web/         index.html · app.js                    (3D virtual lab)
 data/        benchmarks.json · materials.json · lab.json   (sourced reference data)
-validation/  validate_transport.js · refit.js · memb.js    (reproducible fits)
+validation/  validate_transport.js · refit.js · memb.js · scenarios.js · design_study.js   (reproducible runs)
 test/        smoke.js                                     (physics smoke tests, run by CI)
-docs/        SIMULATION_VS_PHYSICAL.md · REAL_WORLD_SCENARIOS.md · EVIDENCE.md
+docs/        SIMULATION_VS_PHYSICAL.md · REAL_WORLD_SCENARIOS.md · EVIDENCE.md · SOURCE_AUDIT.md · references.bib
+docs/paper/  paper.md · RESPONSE.md · reviews/ · figures/ · scripts/
 media/       screenshots, GIFs and walkthrough video
 legacy/      v1-lab.html (first version, superseded)
 ```
@@ -170,18 +177,18 @@ Every claim in this README is mapped to its evidence (published measurement, dat
 
 ## Sources
 
-- Shimaoka et al. 2020, ultrahigh conversion efficiency of a diamond p-n betavoltaic (NIMS): <https://hal.science/hal-04094877v1/document>
-- Shimaoka et al. 2024, temperature dependence: <https://ui.adsabs.harvard.edu/abs/2024IEDL...45...96S/abstract>
-- Delfaure et al. 2016, single-crystal diamond PIM betavoltaic (CEA): <https://www.osti.gov/biblio/22590816>
+- Shimaoka et al. 2020, ultrahigh conversion efficiency of a diamond p-n betavoltaic (NIMS): <https://doi.org/10.1063/5.0020135>
+- Shimaoka et al. 2024, temperature dependence: <https://doi.org/10.1109/LED.2023.3333803>
+- Delfaure et al. 2016, single-crystal diamond PIM betavoltaic (CEA): <https://doi.org/10.1063/1.4954013>
 - Bormashov et al. 2015, Ni-63 Schottky microbattery (TISNCM): <https://onlinelibrary.wiley.com/doi/abs/10.1002/pssa.201532214>
 - Bormashov et al. 2018, 200-cell Ni-63 diamond battery: <https://www.sciencedirect.com/science/article/abs/pii/S0925963517307495>
 - Joy, *A Database of Electron–Solid Interactions*: <https://www.classe.cornell.edu/~critten/cesrta/ecloud/doc/DCJoy_database_04_02.doc>
-- Neubert & Rogaschewski 1980, backscatter coefficients: <https://www.ge.infn.it/geant4/temp/mincheol/neubert_1980.pdf>
-- NIST ESTAR stopping powers (KAERI mirror): <https://atom.kaeri.re.kr/cgi-bin/w3estar?m=6>
-- Belghachi et al. 2019, Ni-63 source model: <https://arxiv.org/abs/1903.09098>
+- Neubert & Rogaschewski 1980, backscatter coefficients: <https://doi.org/10.1002/pssa.2210590104>
+- NIST ESTAR stopping powers (KAERI mirror): <https://physics.nist.gov/PhysRefData/Star/Text/ESTAR.html>
+- Belghachi et al. 2019, Ni-63 source model: <https://doi.org/10.12693/APhysPolA.137.324>
 - Hirano et al. 2018, scCVD diamond µτ by alpha CCE: <https://onlinelibrary.wiley.com/doi/full/10.1002/pssa.201800333>
 - Micro Crystal RV-3028-C7, Semtech SX1276, TI BQ25570 and Cymbet CBC050 datasheets: linked in [docs/REAL_WORLD_SCENARIOS.md](docs/REAL_WORLD_SCENARIOS.md)
-- SEC litigation release 26323 on NDB, Inc. (2025): <https://pubt.io/view/D064540A7B2B643B0A1853B162DAD89A13D47AD5>
+- SEC litigation release 26323 on NDB, Inc. (2025): <https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26323>
 
 Every number in `data/*.json` carries its own source URL and a confidence label.
 
