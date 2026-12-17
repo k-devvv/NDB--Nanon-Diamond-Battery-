@@ -2,14 +2,14 @@
  {
   "id": "NIMS_Shimaoka2020_pn_ebeam",
   "citation": "T. Shimaoka, H. Umezawa, K. Ichikawa, J. Pernot, S. Koizumi, 'Ultrahigh conversion efficiency of betavoltaic cell using diamond pn junction', Appl. Phys. Lett. 117, 103902 (2020)",
-  "url": "https://hal.science/hal-04094877v1/document",
+  "url": "https://doi.org/10.1063/5.0020135",
   "url_alt": [
    "https://doi.org/10.1063/5.0020135",
-   "https://pofolia.com/article/4671?lang=en"
+   "https://hal.science/hal-04094877v1/document"
   ],
   "kind": "ebeam_converter",
   "setup": {
-   "diamond_type": "homoepitaxial CVD pn layers on diamond substrate; review (Han 2026) states {111} substrate; pseudo-vertical mesa diode",
+   "diamond_type": "homoepitaxial CVD pn layers on diamond substrate; review (Han 2025) states {111} substrate; pseudo-vertical mesa diode",
    "junction": "p+/p/n-/n+ (pn junction), electron beam incident on top n+ side",
    "layers_top_to_bottom": [
     {
@@ -118,7 +118,7 @@
      0.01,
      0.01
     ],
-    "note": "Han 2026 review: 'Voc 4.26 V and conversion efficiency 24% under 15 keV'"
+    "note": "Han 2025 review (Functional Diamond, online 21 Dec 2025): 'Voc 4.26 V and conversion efficiency 24% under 15 keV'"
    },
    "eta_s_semiconductor_conversion_efficiency": {
     "value": 0.28,
@@ -137,7 +137,7 @@
  {
   "id": "NIMS_Shimaoka2024_pn_temperature",
   "citation": "T. Shimaoka, H. Umezawa, G. Jacopin, S. Koizumi, T. Fujiwara, J. Pernot, 'Temperature Dependence of Betavoltaic Cell Performance of Diamond pn Junction Diode', IEEE Electron Device Lett. 45(1), 96-99 (2024), doi:10.1109/LED.2023.3333803",
-  "url": "https://ui.adsabs.harvard.edu/abs/2024IEDL...45...96S/abstract",
+  "url": "https://doi.org/10.1109/LED.2023.3333803",
   "url_alt": [
    "https://mdr.nims.go.jp/datasets/22ac5e37-1e65-49c9-9c43-644b234c024f?locale=en"
   ],
@@ -208,7 +208,7 @@
    "FF_derived": 0.72,
    "efficiency": {
     "value": 0.0125,
-    "definition": "total battery efficiency (Han 2026 review / Zhang 2025 table quote 1.25%; reference power assumed = 63Ni decay power, NOT verified)"
+    "definition": "total battery efficiency (Han 2025 review (Functional Diamond, online 21 Dec 2025) / Zhang 2025 table quote 1.25%; reference power assumed = 63Ni decay power, NOT verified)"
    },
    "power_density_uW_cm3": 10,
    "specific_energy_mWh_g": 3300,
@@ -257,8 +257,8 @@
  },
  {
   "id": "CEA_Delfaure2016_PIM_membrane_ebeam",
-  "citation": "C. Delfaure, J. de Sanoit, P. Bergonzo, S. Saada (author list as shown on OSTI record), 'Single crystal CVD diamond membranes for betavoltaic cells', Appl. Phys. Lett. 108, 252105 (2016), doi:10.1063/1.4954013",
-  "url": "https://www.osti.gov/biblio/22590816",
+  "citation": "C. Delfaure, M. Pomorski, J. de Sanoit, P. Bergonzo, S. Saada, 'Single crystal CVD diamond membranes for betavoltaic cells', Appl. Phys. Lett. 108, 252105 (2016), doi:10.1063/1.4954013",
+  "url": "https://doi.org/10.1063/1.4954013",
   "url_alt": [
    "https://www.tandfonline.com/doi/full/10.1080/26941112.2025.2601399"
   ],
@@ -268,7 +268,7 @@
    "junction": "p-doped/Intrinsic/Metal (PIM) Schottky, fully depleted at 0 V",
    "beam_energy_keV": 20,
    "beam_current_A": 5.19e-09,
-   "beam_current_source": "Han 2026 review",
+   "beam_current_source": "Han 2025 review (Functional Diamond, online 21 Dec 2025)",
    "area": "not recovered (a Bristol MSci thesis snippet mentions '1 mm2' - unverified)",
    "temperature_K": "room temperature"
   },
@@ -308,7 +308,7 @@
  {
   "id": "Grushko2020_MIP_thin_drift_ebeam",
   "citation": "V. Grushko et al., 'Energy conversion efficiency in betavoltaic cells based on the diamond Schottky diode with a thin drift layer', Appl. Radiat. Isot. (2020), PMID 31889676",
-  "url": "https://pubmed.ncbi.nlm.nih.gov/31889676/",
+  "url": "https://doi.org/10.1016/j.apradiso.2019.109017",
   "kind": "ebeam_converter",
   "setup": {
    "diamond_type": "HPHT",
@@ -325,7 +325,7 @@
  },
  {
   "id": "Han2024_Schottky_ebeam",
-  "citation": "X. Han et al., 'Diamond Schottky Barrier Diode Energy Converter Working under ...', ACS Appl. Electron. Mater. (2024), doi:10.1021/acsaelm.4c01552 (as summarised in Han 2026 review)",
+  "citation": "X. Han et al., 'Diamond Schottky Barrier Diode Energy Converter Working under ...', ACS Appl. Electron. Mater. (2024), doi:10.1021/acsaelm.4c01552 (as summarised in Han 2025 review (Functional Diamond, online 21 Dec 2025))",
   "url": "https://www.tandfonline.com/doi/full/10.1080/26941112.2025.2601399",
   "kind": "ebeam_converter",
   "setup": {
@@ -340,7 +340,7 @@
  },
  {
   "id": "Alphavoltaic_Bormashov2015_Pu238",
-  "citation": "Bormashov et al. 2015 (pss a 212, 2539) as summarised in Han 2026 review",
+  "citation": "Bormashov et al. 2015 (pss a 212, 2539) as summarised in Han 2025 review (Functional Diamond, online 21 Dec 2025)",
   "url": "https://www.tandfonline.com/doi/full/10.1080/26941112.2025.2601399",
   "kind": "isotope_cell",
   "setup": {
@@ -359,7 +359,7 @@
  },
  {
   "id": "Alphavoltaic_Liu_Am241",
-  "citation": "Liu et al. (diamond Schottky alphavoltaic, Am-241), as summarised in Han 2026 review (ref 35)",
+  "citation": "Liu et al. (diamond Schottky alphavoltaic, Am-241), as summarised in Han 2025 review (Functional Diamond, online 21 Dec 2025) (ref 35)",
   "url": "https://www.tandfonline.com/doi/full/10.1080/26941112.2025.2601399",
   "kind": "isotope_cell",
   "setup": {
@@ -437,7 +437,7 @@
  {
   "id": "Si_Krasnov2019_electroplated_Ni63",
   "citation": "A. Krasnov, S. Legotin, K. Kuzmina, N. Ershova, B. Rogozev, 'A nuclear battery based on silicon p-i-n structures with electroplating 63Ni layer', Nucl. Eng. Technol. 51(8), 1978-1982 (2019)",
-  "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002530188",
+  "url": "https://doi.org/10.1016/j.net.2019.06.003",
   "kind": "other",
   "setup": {
    "material": "Si p-i-n (NOT diamond)",
@@ -466,7 +466,7 @@
  {
   "id": "Ni63_source_model_Belghachi2019",
   "citation": "A. Belghachi et al., 'A model for Ni-63 source for betavoltaic application', arXiv:1903.09098 (v2 2020)",
-  "url": "https://arxiv.org/abs/1903.09098",
+  "url": "https://doi.org/10.12693/APhysPolA.137.324",
   "kind": "source_emission",
   "setup": {
    "method": "Monte Carlo single-scattering (SIMULATION, not measurement)",
@@ -502,7 +502,7 @@
  {
   "id": "Backscatter_Neubert1980",
   "citation": "G. Neubert, S. Rogaschewski, 'Backscattering Coefficient Measurements of 15 to 60 keV Electrons for Solids at Various Angles of Incidence', phys. stat. sol. (a) 59, 35 (1980); 5 and 10 keV columns are Bishop's data as tabulated therein",
-  "url": "https://www.ge.infn.it/geant4/temp/mincheol/neubert_1980.pdf",
+  "url": "https://doi.org/10.1002/pssa.2210590104",
   "kind": "backscatter",
   "setup": {
    "method": "double-target method (Bishop), normal incidence unless noted, bulk polished targets, ~100 nA beam",
@@ -643,9 +643,9 @@
  {
   "id": "CSDA_ranges_ESTAR",
   "citation": "NIST ESTAR (Berger et al., ICRU 37), table 'ESTAR, 8 September 1992' served by KAERI mirror",
-  "url": "https://atom.kaeri.re.kr/cgi-bin/w3estar?m=6",
+  "url": "https://physics.nist.gov/PhysRefData/Star/Text/ESTAR.html",
   "url_alt": [
-   "https://atom.kaeri.re.kr/cgi-bin/w3estar?m=28",
+   "https://physics.nist.gov/PhysRefData/Star/Text/ESTAR.html",
    "https://physics.nist.gov/PhysRefData/Star/Text/ESTAR.html"
   ],
   "kind": "csda_range",
@@ -987,7 +987,7 @@
  },
  {
   "id": "CCE_alpha_Tsubota2015_highT",
-  "citation": "M. Tsubota et al., 'High-temperature characteristics of charge collection efficiency using single CVD diamond detectors', NIM A 789, 50-56 (2015), as summarised in Shimaoka et al., Functional Diamond 2022 review",
+  "citation": "M. Tsubota et al., 'High-temperature characteristics of charge collection efficiency using single CVD diamond detectors', NIM A 789, 50-56 (2015), as summarised in Shimaoka et al., Functional Diamond 2021 review (vol. 1)",
   "url": "https://www.tandfonline.com/doi/full/10.1080/26941112.2021.2017758",
   "kind": "cce_alpha",
   "setup": {

@@ -37,14 +37,14 @@
   "value": 5.7,
   "src": [
    "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/basic.html",
-   "https://arxiv.org/abs/2005.03884"
+   "https://doi.org/10.1016/B978-0-32-343029-6.00001-5"
   ],
   "confidence": "high"
  },
  "thermal_conductivity_W_cmK": {
   "value": "22-25",
   "src": [
-   "https://arxiv.org/abs/2005.03884",
+   "https://doi.org/10.1016/B978-0-32-343029-6.00001-5",
    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11278176/"
   ],
   "confidence": "high"
@@ -65,7 +65,7 @@
     5.6
    ],
    "src": [
-    "https://arxiv.org/abs/2005.03884",
+    "https://doi.org/10.1016/B978-0-32-343029-6.00001-5",
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC11278176/",
     "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html"
    ],
@@ -101,7 +101,7 @@
    "mt": 0.36,
    "src": [
     "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html",
-    "https://arxiv.org/abs/2005.03884"
+    "https://doi.org/10.1016/B978-0-32-343029-6.00001-5"
    ],
    "alt_theory": {
     "ml": 1.5,
@@ -134,7 +134,7 @@
    },
    "src": [
     "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html",
-    "https://arxiv.org/abs/2005.03884"
+    "https://doi.org/10.1016/B978-0-32-343029-6.00001-5"
    ],
    "confidence": "low",
    "notes": "hole DOS mass is genuinely uncertain (factor ~2); propagates to Nv and to acceptor ionisation fraction"
@@ -169,7 +169,7 @@
    "Ea_vs_NA": "0.36 eV for NA<~1e18; decreases gradually to 0.29 eV at 1e20; conductivity activation vanishes for [B]>2e20; metal-insulator transition >3e20; hopping dominates at RT for >=5e19",
    "metallic_resistivity_ohm_cm": "1e-3 to 1e-2",
    "src": [
-    "https://arxiv.org/abs/2005.03884",
+    "https://doi.org/10.1016/B978-0-32-343029-6.00001-5",
     "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html"
    ],
    "confidence": "high"
@@ -178,7 +178,7 @@
    "Ed_eV": 0.57,
    "compensation": "N_A/N_D=0.13 for 7e16 P ((111) CVD); compensating acceptors ~1e15 cm-3; films with P<1e16 become fully compensated",
    "src": [
-    "https://arxiv.org/abs/2005.03884"
+    "https://doi.org/10.1016/B978-0-32-343029-6.00001-5"
    ],
    "confidence": "high",
    "notes": "Ioffe page still lists obsolete 0.84-1.16 eV (1990) - ignore"
@@ -190,7 +190,7 @@
    ],
    "src": [
     "https://www.ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html",
-    "https://arxiv.org/abs/2005.03884"
+    "https://doi.org/10.1016/B978-0-32-343029-6.00001-5"
    ],
    "notes": "deep; insulating CVD films show 1.7 eV conductivity activation (substitutional N)"
   }
@@ -201,7 +201,7 @@
    "hole": 3800,
    "units": "cm2/Vs",
    "src": [
-    "https://pubmed.ncbi.nlm.nih.gov/12215638/"
+    "https://doi.org/10.1126/science.1074374"
    ],
    "confidence": "high",
    "notes": "high-purity scCVD, low field. TRCR on ultrapure: e 7300, h 5300 (Hasan 2024)"
@@ -242,7 +242,7 @@
     }
    ],
    "src": [
-    "https://arxiv.org/abs/2005.03884",
+    "https://doi.org/10.1016/B978-0-32-343029-6.00001-5",
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC10935413/",
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC11278176/"
    ],
@@ -271,14 +271,14 @@
    ],
    "T_dependence": "T^-1.4 to 450 K, T^-2.6 above (7e16 film)",
    "src": [
-    "https://arxiv.org/abs/2005.03884"
+    "https://doi.org/10.1016/B978-0-32-343029-6.00001-5"
    ],
    "confidence": "high"
   },
   "digitised_T_curves": {
    "notes": "Nebel arXiv:2005.03884 figure tables (machine-digitised, approx): Isberg TOF electrons ~3000 @300K, 5000 @200K, 13000 @100K; holes (Isberg) ~5200 @300K, 8300 @200K. Use only for shape, not absolute value.",
    "src": [
-    "https://arxiv.org/abs/2005.03884"
+    "https://doi.org/10.1016/B978-0-32-343029-6.00001-5"
    ],
    "confidence": "low"
   },
@@ -288,7 +288,7 @@
     "unc": 1000000.0,
     "T": "<=300 K",
     "src": [
-     "https://arxiv.org/abs/2005.03884"
+     "https://doi.org/10.1016/B978-0-32-343029-6.00001-5"
     ]
    },
    "hole_Caughey_Thomas_RT_fit": {
@@ -298,7 +298,7 @@
     "beta": 0.95,
     "dataset": "'All' TCT data",
     "src": [
-     "https://arxiv.org/abs/2601.10807"
+     "https://doi.org/10.1016/j.diamond.2026.113558"
     ],
     "confidence": "low",
     "notes": "table extracted from a 2026 review; assignment to holes inferred from surrounding text"
@@ -341,7 +341,7 @@
    "src": [
     "https://www.tandfonline.com/doi/full/10.1080/26941112.2021.2017758",
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC10935413/",
-    "https://arxiv.org/abs/2009.14351"
+    "https://doi.org/10.1103/PhysRevB.102.195204"
    ],
    "confidence": "medium",
    "notes": "electronic-grade vs detector-grade distinction is in mu*tau, not a clean tau table; polycrystalline: CCD tens-hundreds of um"
@@ -356,14 +356,14 @@
   "diffusion": {
    "exciton_D_RT_cm2_s": 40,
    "src": [
-    "https://pubmed.ncbi.nlm.nih.gov/22660117/"
+    "https://doi.org/10.1364/OL.37.002049"
    ],
    "confidence": "medium"
   },
   "surface_recombination_velocity_cm_s": {
    "value": 250000.0,
    "src": [
-    "https://arxiv.org/abs/2009.14351"
+    "https://doi.org/10.1103/PhysRevB.102.195204"
    ],
    "confidence": "low",
    "notes": "fit parameter of an exciton surface-recombination model in high-purity CVD; surface termination not stated. No direct H- vs O-terminated SRV measurement found"
@@ -376,8 +376,8 @@
     13.6
    ],
    "src": [
-    "https://hal.science/hal-04094877v1/document",
-    "https://pubmed.ncbi.nlm.nih.gov/39540811/",
+    "https://doi.org/10.1063/5.0020135",
+    "https://doi.org/10.1063/5.0235400",
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8746239/"
    ],
    "confidence": "high",
@@ -507,7 +507,7 @@
   },
   "freeze_out": "Shimaoka 2024: pn betavoltaic efficiency collapses below 100 K due to series resistance rise (B 0.37 / P 0.57 eV freeze-out)",
   "src_freeze": [
-   "https://ui.adsabs.harvard.edu/abs/2024IEDL...45...96S/abstract"
+   "https://doi.org/10.1109/LED.2023.3333803"
   ],
   "confidence": "medium"
  },
@@ -539,9 +539,10 @@
    "mCi_mg": 56
   },
   "src": [
-   "https://arxiv.org/abs/1903.09098",
-   "https://pubmed.ncbi.nlm.nih.gov/28407497/"
+   "https://www.nndc.bnl.gov/nudat3/",
+   "https://tsapps.nist.gov/srmext/certificates/4226d.pdf"
   ],
+  "src_note": "Decay data from nuclear data (NNDC/ENSDF) and the NIST SRM 4226d certificate (T1/2 = 101.1 +/- 1.4 y). Earlier versions cited a Monte Carlo paper and a device paper here, which are not nuclear-data sources (source audit 2026-12-17).",
   "confidence": "high",
   "decay_power_DERIVED": "1 mCi -> 3.7e7 Bq x 17.4 keV x 1.602e-16 J/keV = 0.103 uW"
  }

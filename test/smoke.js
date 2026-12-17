@@ -72,9 +72,27 @@ console.log('Field scenarios');
   check('LoRa airtime grows ~2^5 from SF7 to SF12', a12 / a7 > 20 && a12 / a7 < 35, `${(a7 * 1e3).toFixed(1)} → ${(a12 * 1e3).toFixed(0)} ms`);
   const cell = { P: 64.7e-9, Vm: 1.52, Im: 42.5e-9 };
   const e = SCN.evaluate(cell, { area: 10, years: 0, half: 100.1, T: 25, sf: 7, payload: 12 });
-  check('1 cm² cannot run a BQ25570 (488 nA quiescent)', e.standard.areaNeeded > 20, e.standard.areaNeeded.toFixed(0) + ' cm² needed');
+  check('BQ25570 alone (488 nA at 2.1 V) equals ~16 cm² of cell', within(e.standard.pmicOnlyArea, 14, 18), e.standard.pmicOnlyArea.toFixed(1) + ' cm²');
+  check('BQ25570 + sleeping radio + clock at 60% needs >40 cm²', e.standard.areaNeeded > 40, e.standard.areaNeeded.toFixed(0) + ' cm²');
+  check('BQ25570 cold start (15 µW) needs >200 cm²', e.standard.coldStartArea > 200 && !e.standard.coldStartOK, e.standard.coldStartArea.toFixed(0) + ' cm²');
+  const leaky = SCN.evaluate(cell, { area: 10, years: 0, half: 100.1, T: 25, sf: 7, payload: 12, capLeak: 100e-9 });
+  check('100 nA burst-capacitor leakage stops a 10 cm² node', leaky.gated.perDay === 0, leaky.gated.perDay.toFixed(2) + '/day');
   check('clock runs directly from ~1 cm²', e.clock.areaNeeded > 0.5 && e.clock.areaNeeded < 2, e.clock.areaNeeded.toFixed(2) + ' cm²');
   check('10 cm² power-gated node sends a few messages a day', e.gated.perDay > 1 && e.gated.perDay < 10, e.gated.perDay.toFixed(1) + '/day');
+}
+
+console.log('Design study (paper v0.2)');
+{
+  // A periodic stack must collect more than an isolated sandwich, most for thin converters (review 2, M1)
+  const sp = ETR.ni63Spectrum().sample, unit = [{ mat: 'diamond', t_um: 1 }, { mat: 'platinum', t_um: 0.01 }, { mat: 'ni63', t_um: 0.5 }, { mat: 'platinum', t_um: 0.01 }, { mat: 'diamond', t_um: 1 }];
+  const f = (K) => { let L = []; for (let k = 0; k < K; k++) L = L.concat(unit); const r = ETR.run({ layers: L, source: { layer: ((K - 1) / 2) * 5 + 2 }, N: 3000, seed: 7, spectrum: sp, nbins: 4 }); let e = 0; r.perLayer.forEach(p => { if (p.mat === 'diamond') e += p.edep_keV_total; }); return e / r.Einit_keV_total; };
+  const iso = f(1), per = f(9);
+  check('periodic stack collects ≥1.7× an isolated cell (0.5 µm source, 1 µm converters)', per / iso >= 1.7, `${(iso * 100).toFixed(0)}% → ${(per * 100).toFixed(0)}%`);
+  // C-14 transmutation arithmetic and recoil
+  const lam = Math.LN2 / 5700, nC = 1.763e23, hours = 5e-9 * nC / (lam * 0.01 * nC) * 8766;
+  check('1% C-14 creates 5 ppb N in ~36 h', within(hours, 34, 38), hours.toFixed(1) + ' h');
+  const E = 0.15648, rec = (E * E + 2 * E * 0.511) / (2 * 14.003242 * 931.494) * 1e6;
+  check('C-14 recoil is below the ~30 eV displacement threshold', within(rec, 6.5, 7.5), rec.toFixed(1) + ' eV');
 }
 
 console.log(`\n${passes} passed, ${fails} failed in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

@@ -26,7 +26,7 @@
  *         R_G[µm] = 0.0398 E^1.75 / ρ, normalised depth-dose
  *         λ(y) = 0.60 + 6.21y − 12.40y² + 5.69y³, y = z/R_G  (fit for 5–25 keV, Z≈10–15).
  *  [BEL]  A. Belghachi et al., "A model for Ni-63 source for betavoltaic application",
- *         Acta Phys. Pol. A 137 (2020) 324, arXiv:1903.09098, https://arxiv.org/abs/1903.09098
+ *         Acta Phys. Pol. A 137 (2020) 324, arXiv:1903.09098, https://doi.org/10.12693/APhysPolA.137.324
  *         (single-scattering MC simulation, NOT a measurement): specific activity
  *         2.1e12 Bq/g, mean 17.4 keV, Emax 66.9 keV; emitted power density saturates
  *         at ≈3.28 µW/cm² above ≈3.5 µm. Their Ref.[10] reports 3.24 µW/cm².

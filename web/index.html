@@ -71,7 +71,7 @@ th{color:var(--mute);font-weight:500}
 <section class="band top">
  <div class="wrap">
   <h1>Diamond battery lab</h1>
-  <p class="note" id="headline">A real-time virtual lab, checked against published diamond cells. A 6 µm membrane collects about 99% of Ni-63 charge, yet every design here converts only about 3–4% of decay energy.</p>
+  <p class="note" id="headline">A real-time virtual lab, checked against published diamond cells. A 6 µm membrane collects about 99% of Ni-63 charge, yet every design here converts only about 3% of decay energy, and real isotope cells measured so far deliver about 2.5× less than this model predicts.</p>
   <div class="grid">
    <div class="left">
     <div class="stage" id="stage">
@@ -143,6 +143,9 @@ th{color:var(--mute);font-weight:500}
      <label for="ft">Ambient temperature<output id="ftO"></output><input id="ft" type="range" min="-40" max="85" step="5" value="25"></label>
      <label for="fsf">LoRa spreading factor<output id="fsfO"></output><input id="fsf" type="range" min="7" max="12" step="1" value="7"></label>
      <label for="fov">Wake and sensor energy per message (assumption)<output id="fovO"></output><input id="fov" type="range" min="0" max="10" step="0.1" value="1"></label>
+     <label for="fbe">Converter efficiency at nanowatt input (assumption)<output id="fbeO"></output><input id="fbe" type="range" min="0.2" max="0.9" step="0.05" value="0.6"></label>
+     <label for="fgq">Power-gated path quiescent current (assumption)<output id="fgqO"></output><input id="fgq" type="range" min="5" max="100" step="1" value="20"></label>
+     <label for="fcl">Burst-capacitor leakage (assumption)<output id="fclO"></output><input id="fcl" type="range" min="0" max="2.31" step="0.01" value="1.04"></label>
      <div class="read"><div>Clock, powered directly<b id="fC">–</b></div><div>Off-the-shelf harvester chip<b id="fS">–</b></div><div>Power-gated LoRa node<b id="fG">–</b></div><div>Burst capacitor<b id="fK">–</b></div></div>
      <p class="hint" id="fW"></p>
      <p class="hint">Assumptions: 60% boost efficiency and 20 nA for the power-gated path at nanowatt input (no datasheet covers this range). Uses the device and source chosen at the other stations.</p>
@@ -213,7 +216,7 @@ svg.ch{width:100%;height:260px;display:block;margin-top:10px}
 <section class="band" style="background:var(--panel)">
  <div class="wrap">
   <h2>Flaws found in the earlier simulation, and what changed</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>Flaw</th><th>Fix in this version</th><th>Status</th></tr></thead><tbody id="ft"></tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Flaw</th><th>Fix in this version</th><th>Status</th></tr></thead><tbody id="flawT"></tbody></table></div>
  </div>
 </section>
 

@@ -31,3 +31,18 @@ for (const [name, byT] of Object.entries(out)) {
 const e = SCN.evaluate(out['PIM 6 µm'][25], { area: 10, years: 0, half: 100.1, T: 25, sf: 7, payload: 12 });
 console.log(`\nLoRa SF7 12-byte airtime ${(e.gated.air * 1e3).toFixed(1)} ms; radio energy+overhead ${(e.gated.Emsg * 1e3).toFixed(2)} mJ; burst capacitor ${(e.gated.capF * 1e3).toFixed(2)} mF; thin-film battery pulse limit OK: ${e.gated.pulseOK}; storage self-discharge ${(e.gated.leak * 1e9).toFixed(2)} nW`);
 const sf12 = SCN.loraAirtime(12, 125e3, 12); console.log(`SF12 airtime ${(sf12 * 1e3).toFixed(0)} ms`);
+
+// Sensitivity (added after review 2): the message rate is a range, not a point.
+const cell = out['PIM 6 µm'][25];
+const base = { area: 10, years: 0, half: 100.1, T: 25, sf: 7, payload: 12 };
+const st = SCN.evaluate(cell, base).standard;
+console.log(`\nBQ25570 alone (488 nA at its 2.1 V test condition): output of ${st.pmicOnlyArea.toFixed(0)} cm² of cell; cold start (15 µW): ${st.coldStartArea.toFixed(0)} cm²; with radio sleep, clock and 60% conversion: ${st.areaNeeded.toFixed(0)} cm²`);
+console.log('Messages/day for a 10 cm² gated node (each row changes one input from the baseline):');
+for (const [label, o] of [['baseline (20 nA path, 10 nA capacitor leak, 60% conversion, 12-byte raw packet)', {}],
+  ['capacitor leakage 1 nA', { capLeak: 1e-9 }], ['capacitor leakage 100 nA', { capLeak: 100e-9 }],
+  ['gated path 47 nA (TPL5111 timer + TPS22860 switch)', { gatedQ: 47e-9 }], ['conversion 30%', { boostEff: 0.3 }],
+  ['LoRaWAN framing (25-byte PHY payload)', { payload: 25 }], ['SF12 (long range)', { sf: 12 }]]) {
+  const g = SCN.evaluate(cell, Object.assign({}, base, o)).gated; console.log(`  ${label}: ${g.perDay.toFixed(2)}`);
+}
+let lo = 1, hi = 50; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (SCN.evaluate(cell, Object.assign({}, base, { area: m })).gated.perDay > 0) hi = m; else lo = m; }
+console.log(`Break-even area (any messages at all, baseline inputs): ${hi.toFixed(1)} cm²`);

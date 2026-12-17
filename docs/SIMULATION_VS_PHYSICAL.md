@@ -107,13 +107,13 @@ The simulator makes claims that a lab can refute:
 
 ## References
 
-- Shimaoka et al. 2020, diamond p-n betavoltaic under SEM beam (NIMS): <https://hal.science/hal-04094877v1/document>
-- Shimaoka et al. 2024, temperature dependence: <https://ui.adsabs.harvard.edu/abs/2024IEDL...45...96S/abstract>
-- Delfaure et al. 2016, single-crystal diamond PIM betavoltaic (CEA): <https://www.osti.gov/biblio/22590816>
+- Shimaoka et al. 2020, diamond p-n betavoltaic under SEM beam (NIMS): <https://doi.org/10.1063/5.0020135>
+- Shimaoka et al. 2024, temperature dependence: <https://doi.org/10.1109/LED.2023.3333803>
+- Delfaure et al. 2016, single-crystal diamond PIM betavoltaic (CEA): <https://doi.org/10.1063/1.4954013>
 - Bormashov et al. 2015, Ni-63 Schottky microbattery: <https://onlinelibrary.wiley.com/doi/abs/10.1002/pssa.201532214>
 - Joy, *A Database of Electron–Solid Interactions*: <https://www.classe.cornell.edu/~critten/cesrta/ecloud/doc/DCJoy_database_04_02.doc>
-- Neubert & Rogaschewski 1980, backscatter coefficients: <https://www.ge.infn.it/geant4/temp/mincheol/neubert_1980.pdf>
+- Neubert & Rogaschewski 1980, backscatter coefficients: <https://doi.org/10.1002/pssa.2210590104>
 - Hirano et al. 2018, scCVD diamond µτ by alpha CCE: <https://onlinelibrary.wiley.com/doi/full/10.1002/pssa.201800333>
-- Belghachi et al. 2019, Ni-63 source model: <https://arxiv.org/abs/1903.09098>
-- Displacement threshold in diamond (McLellan 2016, as cited in arXiv:2509.06517): <https://arxiv.org/pdf/2509.06517>
+- Belghachi et al. 2019, Ni-63 source model: <https://doi.org/10.12693/APhysPolA.137.324>
+- Displacement threshold in diamond (McLellan 2016, as cited in arXiv:2509.06517): <https://doi.org/10.1021/acs.nanolett.5b05304>
 - Instrument specifications: [`data/lab.json`](../data/lab.json)
