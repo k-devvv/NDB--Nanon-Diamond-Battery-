@@ -64,5 +64,18 @@ const PIM6 = { type: 'schottky', t2: 6, N2: 1e11, mue: 2000, muh: 1800, tau2: 30
   check('no NaN/Infinity across a 27-point parameter grid', bad === 0, `${bad} bad`);
 }
 
+console.log('Field scenarios');
+{
+  require(path.join(__dirname, '..', 'src', 'scenario.js'));
+  const { SCN } = globalThis;
+  const a7 = SCN.loraAirtime(7, 125e3, 12), a12 = SCN.loraAirtime(12, 125e3, 12);
+  check('LoRa airtime grows ~2^5 from SF7 to SF12', a12 / a7 > 20 && a12 / a7 < 35, `${(a7 * 1e3).toFixed(1)} → ${(a12 * 1e3).toFixed(0)} ms`);
+  const cell = { P: 64.7e-9, Vm: 1.52, Im: 42.5e-9 };
+  const e = SCN.evaluate(cell, { area: 10, years: 0, half: 100.1, T: 25, sf: 7, payload: 12 });
+  check('1 cm² cannot run a BQ25570 (488 nA quiescent)', e.standard.areaNeeded > 20, e.standard.areaNeeded.toFixed(0) + ' cm² needed');
+  check('clock runs directly from ~1 cm²', e.clock.areaNeeded > 0.5 && e.clock.areaNeeded < 2, e.clock.areaNeeded.toFixed(2) + ' cm²');
+  check('10 cm² power-gated node sends a few messages a day', e.gated.perDay > 1 && e.gated.perDay < 10, e.gated.perDay.toFixed(1) + '/day');
+}
+
 console.log(`\n${passes} passed, ${fails} failed in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 process.exit(fails ? 1 : 0);

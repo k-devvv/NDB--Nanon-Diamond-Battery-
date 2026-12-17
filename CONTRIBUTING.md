@@ -26,6 +26,7 @@ npm run serve         # then open /web/ in a browser
 | Electron scattering and stopping power | `src/transport.js`, `validation/validate_transport.js` |
 | Diode physics (collection, voltage, temperature) | `src/device.js` |
 | Source and stack geometry | `src/sim.js` |
+| Real-world loads and parts | `src/scenario.js`, `docs/REAL_WORLD_SCENARIOS.md` |
 | Instruments, UI, 3D lab | `web/app.js`, `web/index.html` |
 | Reference data | `data/benchmarks.json`, `data/materials.json`, `data/lab.json` |
 

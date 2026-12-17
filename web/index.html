@@ -136,6 +136,17 @@ th{color:var(--mute);font-weight:500}
      <div class="act"><button type="button" class="main" id="bBatch">Test 500 cells</button><button type="button" id="bAge">Ageing, 100 years</button></div>
      <p class="hint">A cell passes when it meets the collection spec and gives at least 90% of nominal power. Scatter: lifetime ×/÷1.65, interface velocity ×/÷2, drift thickness ±8%, doping ±20%, dark current ×/÷3.</p>
     </div>
+    <div class="pane" data-p="field">
+     <h3>Field test: real parts, real loads</h3><p class="who">Datasheet loads: Micro Crystal RV-3028-C7 · Semtech SX1276 · TI BQ25570 · Cymbet EnerChip CBC050</p>
+     <label for="fa">Source area<output id="faO"></output><input id="fa" type="range" min="-0.3" max="1.7" step="0.01" value="1"></label>
+     <label for="fy">Years in the field<output id="fyO"></output><input id="fy" type="range" min="0" max="100" step="1" value="0"></label>
+     <label for="ft">Ambient temperature<output id="ftO"></output><input id="ft" type="range" min="-40" max="85" step="5" value="25"></label>
+     <label for="fsf">LoRa spreading factor<output id="fsfO"></output><input id="fsf" type="range" min="7" max="12" step="1" value="7"></label>
+     <label for="fov">Wake and sensor energy per message (assumption)<output id="fovO"></output><input id="fov" type="range" min="0" max="10" step="0.1" value="1"></label>
+     <div class="read"><div>Clock, powered directly<b id="fC">–</b></div><div>Off-the-shelf harvester chip<b id="fS">–</b></div><div>Power-gated LoRa node<b id="fG">–</b></div><div>Burst capacitor<b id="fK">–</b></div></div>
+     <p class="hint" id="fW"></p>
+     <p class="hint">Assumptions: 60% boost efficiency and 20 nA for the power-gated path at nanowatt input (no datasheet covers this range). Uses the device and source chosen at the other stations.</p>
+    </div>
     <div class="pane" data-p="valid">
      <h3>Validation bench</h3><p class="who">Re-runs published experiments through the same engines</p>
      <div class="act"><button type="button" class="main" id="bVal">Run validation</button></div>
@@ -238,6 +249,7 @@ svg.ch{width:100%;height:260px;display:block;margin-top:10px}
 <script src="../src/transport.js"></script>
 <script src="../src/device.js"></script>
 <script src="../src/sim.js"></script>
+<script src="../src/scenario.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

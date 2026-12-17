@@ -6,6 +6,8 @@ A real-time virtual laboratory for **diamond betavoltaic ("nuclear diamond") bat
 
 It started as a critique of NDB, Inc.'s "1,000-year nano diamond battery" claims and grew into an open simulator. The simulator is checked against published laboratory measurements, and its own limits are listed.
 
+**▶ Live lab:** <https://k-devvv.github.io/NDB--Nanon-Diamond-Battery-/> (runs in the browser; no install)
+
 > **Research simulation only.** This is not a working battery and not a product. The project is **not affiliated with NDB, Inc.** Real radioisotope work needs licensed facilities.
 
 ![Diamond battery lab overview](media/lab-overview.png)
@@ -28,6 +30,7 @@ It started as a critique of NDB, Inc.'s "1,000-year nano diamond battery" claims
 | Total efficiency ceiling? | About **3–5%** for real designs. Each electron-hole pair costs ≈13 eV, and the cells give 1.6–4.3 V. |
 | Power density? | Tens of **nanowatts per cm²** for a 2 µm, 20%-enriched Ni-63 source. That is enough for ultra-low-power sensors, not phones or cars. |
 | What limits yield at large area? | Killer defects in the diamond. At 19 defects/cm², 1 mm² cells yield ≈73% and 1 cm² cells yield ≈0%. |
+| What can it run in the real world? | About 1 cm² runs a 45 nA real-time clock directly for decades. A 10 cm² power-gated LoRa sensor sends ≈4 messages a day. A standard harvester chip (BQ25570) needs ≈57 cm² just to stay awake. See [docs/REAL_WORLD_SCENARIOS.md](docs/REAL_WORLD_SCENARIOS.md). |
 
 ---
 
@@ -45,6 +48,7 @@ It started as a critique of NDB, Inc.'s "1,000-year nano diamond battery" claims
   - Dark current from SRH recombination, thermionic emission and a fitted diode term.
   - Series resistance with dopant freeze-out, and full temperature dependence.
 - **`src/sim.js`:** connects the source, contacts and converter geometry to the two engines.
+- **`src/scenario.js`:** runs the cell against datasheet loads (clock, LoRa radio, harvester chip, thin-film battery) with LoRa airtime from Semtech's formula.
 
 **The 3D lab (`web/`)** places real instruments at seven stations:
 
@@ -56,11 +60,16 @@ It started as a critique of NDB, Inc.'s "1,000-year nano diamond battery" claims
 | SEM + EBIC | ZEISS GeminiSEM 450, Kleindiek EBIC | Beam-energy sweep 2–30 keV vs published data |
 | Alpha chain | ORTEC Am-241 source, Cremat CR-110, MCA | Pulse-height spectrum and Hecht bias scan |
 | Production | Wafer-level test | 500-cell batch with process scatter and defects, 100-year ageing |
+| Field test | RV-3028-C7 clock, SX1276 LoRa radio, BQ25570, EnerChip CBC050 | Datasheet loads vs. cell area, years, temperature and radio settings |
 | Validation | n/a | Re-runs published experiments live |
 
 ![KPIs for the membrane design](media/kpis-membrane.png)
 ![I-V and EBIC results](media/iv-and-ebic.png)
 ![Energy budget and batch yield](media/budget-and-batch.png)
+
+| Field test: real parts, real loads | Messages per day vs. source area |
+|---|---|
+| ![Field test panel](media/field-test-panel.png) | ![Field test chart](media/field-test-chart.png) |
 
 ---
 
@@ -90,10 +99,11 @@ Every row is labelled honestly:
 Reproduce the fits from the command line (Node 18+, no dependencies):
 
 ```bash
-npm test                      # 14 physics smoke tests, ~2 s (also run by CI on every push)
+npm test                      # 18 physics and scenario tests, ~2 s (also run by CI on every push)
 npm run validate:transport    # transport vs backscatter, ranges, Ni-63 emission
 npm run validate:nims         # NIMS diode fit and Ni-63 prediction
 npm run validate:membrane     # membrane designs, collection and yield
+npm run validate:scenarios    # real-world loads: clock, LoRa node, harvester chip
 ```
 
 ---
@@ -144,15 +154,19 @@ A real cell can match these factors but not beat them under the same assumptions
 ## Repository layout
 
 ```
-src/         transport.js · device.js · sim.js     (simulation engines)
+src/         transport.js · device.js · sim.js · scenario.js   (simulation engines)
 web/         index.html · app.js                    (3D virtual lab)
 data/        benchmarks.json · materials.json · lab.json   (sourced reference data)
 validation/  validate_transport.js · refit.js · memb.js    (reproducible fits)
 test/        smoke.js                                     (physics smoke tests, run by CI)
-docs/        SIMULATION_VS_PHYSICAL.md                   (sim-to-real comparison)
+docs/        SIMULATION_VS_PHYSICAL.md · REAL_WORLD_SCENARIOS.md · EVIDENCE.md
 media/       screenshots, GIFs and walkthrough video
 legacy/      v1-lab.html (first version, superseded)
 ```
+
+## Evidence
+
+Every claim in this README is mapped to its evidence (published measurement, datasheet, computation or labelled assumption) in **[docs/EVIDENCE.md](docs/EVIDENCE.md)**. Misses are listed alongside matches.
 
 ## Sources
 
@@ -166,6 +180,7 @@ legacy/      v1-lab.html (first version, superseded)
 - NIST ESTAR stopping powers (KAERI mirror): <https://atom.kaeri.re.kr/cgi-bin/w3estar?m=6>
 - Belghachi et al. 2019, Ni-63 source model: <https://arxiv.org/abs/1903.09098>
 - Hirano et al. 2018, scCVD diamond µτ by alpha CCE: <https://onlinelibrary.wiley.com/doi/full/10.1002/pssa.201800333>
+- Micro Crystal RV-3028-C7, Semtech SX1276, TI BQ25570 and Cymbet CBC050 datasheets: linked in [docs/REAL_WORLD_SCENARIOS.md](docs/REAL_WORLD_SCENARIOS.md)
 - SEC litigation release 26323 on NDB, Inc. (2025): <https://pubt.io/view/D064540A7B2B643B0A1853B162DAD89A13D47AD5>
 
 Every number in `data/*.json` carries its own source URL and a confidence label.
