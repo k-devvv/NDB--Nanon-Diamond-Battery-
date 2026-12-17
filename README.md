@@ -109,6 +109,21 @@ node validation/memb.js                         # membrane designs, collection a
 
 ---
 
+## Simulation vs physical lab
+
+The simulator and a real lab follow the same physics, so they converge through measurement. Total efficiency splits into three factors:
+
+| Factor | PIM membrane | NIMS p-n | Real-lab measurement that pins it |
+|---|---|---|---|
+| Share of decay energy reaching the diamond | 25.5% | 23.0% | Source assay and emission measurement |
+| Charge collection at maximum power | 99.3% | 73.9% | SEM-EBIC sweep, alpha CCE |
+| Energy delivered per pair (Voc·FF ÷ 13 eV) | 11.4% | 17.0% | Dark and isotope I-V |
+| **Total efficiency** | **2.89%** | **2.94%** | Isotope I-V ÷ decay power |
+
+A real cell can match these factors but not beat them under the same assumptions. Self-absorption, the 13 eV pair cost and the junction voltage limit are fixed by physics. The full comparison, effect by effect, along with the calibration loop and the results that would prove the model wrong, is in **[docs/SIMULATION_VS_PHYSICAL.md](docs/SIMULATION_VS_PHYSICAL.md)**.
+
+---
+
 ## Project history
 
 - **v1 (`legacy/v1-lab.html`):** a first quick simulation built on straight-line electrons, a made-up surface-loss curve and a forced voltage. Kept for transparency; superseded.
@@ -130,6 +145,7 @@ src/         transport.js · device.js · sim.js     (simulation engines)
 web/         index.html · app.js                    (3D virtual lab)
 data/        benchmarks.json · materials.json · lab.json   (sourced reference data)
 validation/  validate_transport.js · refit.js · memb.js    (reproducible fits)
+docs/        SIMULATION_VS_PHYSICAL.md                   (sim-to-real comparison)
 media/       screenshots, GIFs and walkthrough video
 legacy/      v1-lab.html (first version, superseded)
 ```
