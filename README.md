@@ -1,5 +1,7 @@
 # Nano diamond battery: a validated virtual lab
 
+[![Physics tests](https://github.com/k-devvv/NDB--Nanon-Diamond-Battery-/actions/workflows/test.yml/badge.svg)](https://github.com/k-devvv/NDB--Nanon-Diamond-Battery-/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen.svg)
+
 A real-time virtual laboratory for **diamond betavoltaic ("nuclear diamond") batteries**: cells that turn the beta decay of nickel-63 or carbon-14 into electricity using a diamond diode.
 
 It started as a critique of NDB, Inc.'s "1,000-year nano diamond battery" claims and grew into an open simulator. The simulator is checked against published laboratory measurements, and its own limits are listed.
@@ -85,12 +87,13 @@ Every row is labelled honestly:
 
 ![Validation table](media/validation-table.png)
 
-Reproduce the fits from the command line (Node 18+):
+Reproduce the fits from the command line (Node 18+, no dependencies):
 
 ```bash
-node validation/validate_transport.js --quick   # transport vs backscatter, ranges, Ni-63 emission
-node validation/refit.js                        # NIMS diode fit and Ni-63 prediction
-node validation/memb.js                         # membrane designs, collection and yield
+npm test                      # 14 physics smoke tests, ~2 s (also run by CI on every push)
+npm run validate:transport    # transport vs backscatter, ranges, Ni-63 emission
+npm run validate:nims         # NIMS diode fit and Ni-63 prediction
+npm run validate:membrane     # membrane designs, collection and yield
 ```
 
 ---
@@ -134,8 +137,8 @@ A real cell can match these factors but not beat them under the same assumptions
 
 ## Run it
 
-- **In a browser:** open `web/index.html`. It needs an internet connection to load three.js from a CDN; everything else is local.
-- **Local server (recommended):** `npx serve .` then visit `/web/`.
+- **Local server (recommended):** `npm run serve`, then open `/web/` in a browser.
+- **Directly:** open `web/index.html`. It needs an internet connection to load three.js from a CDN; everything else is local.
 - **GitHub Pages:** enable Pages on this repo and open `/web/`.
 
 ## Repository layout
@@ -145,6 +148,7 @@ src/         transport.js · device.js · sim.js     (simulation engines)
 web/         index.html · app.js                    (3D virtual lab)
 data/        benchmarks.json · materials.json · lab.json   (sourced reference data)
 validation/  validate_transport.js · refit.js · memb.js    (reproducible fits)
+test/        smoke.js                                     (physics smoke tests, run by CI)
 docs/        SIMULATION_VS_PHYSICAL.md                   (sim-to-real comparison)
 media/       screenshots, GIFs and walkthrough video
 legacy/      v1-lab.html (first version, superseded)
@@ -165,6 +169,14 @@ legacy/      v1-lab.html (first version, superseded)
 - SEC litigation release 26323 on NDB, Inc. (2025): <https://pubt.io/view/D064540A7B2B643B0A1853B162DAD89A13D47AD5>
 
 Every number in `data/*.json` carries its own source URL and a confidence label.
+
+## Contributing
+
+Corrections backed by papers are very welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the ground rules (every number needs a source, no fudge factors, keep `npm test` green) and a list of good first contributions. Issue templates cover bugs, physics corrections and new experimental data.
+
+## Citing
+
+GitHub's **"Cite this repository"** button uses [CITATION.cff](CITATION.cff). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits and licence
 

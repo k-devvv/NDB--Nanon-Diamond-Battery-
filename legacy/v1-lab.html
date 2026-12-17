@@ -26,6 +26,8 @@ button,select,input{font:inherit}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div style="background:#e0115f;color:#fff;padding:12px 16px;font:600 15px/1.4 system-ui,sans-serif">Superseded first version (v1). It uses straight-line electrons, a made-up surface-loss curve and a forced voltage, so its numbers are not reliable. Use <a href="../web/index.html" style="color:#fff">the validated lab in web/</a> instead.</div>
+
 
 <style>
 .top{background:var(--lab);color:var(--labink)}

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this simulator, please cite it as below."
+title: "Diamond betavoltaic virtual lab"
+abstract: "A validated real-time virtual laboratory for diamond betavoltaic (nuclear diamond) batteries, combining a single-scattering electron Monte Carlo, a diamond device model and virtual instruments, checked against published experiments."
+type: software
+authors:
+  - alias: k-devvv
+version: 2.0.0
+date-released: 2026-12-17
+license: MIT
+repository-code: "https://github.com/k-devvv/NDB--Nanon-Diamond-Battery-"
+keywords:
+  - betavoltaic
+  - nuclear battery
+  - diamond
+  - Monte Carlo
+  - semiconductor device simulation
