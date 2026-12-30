@@ -62,5 +62,12 @@
     inn(); L.push({ mat: 'diamond', t_um: dt });
     return { iso: o.iso, run: { layers: L, source: { layer: si, uniform: true }, nbins: 160 }, dev: [L.length - 1], mirror: [false], faces: 1, src: si };
   }
-  root.SIM = { ISO, specAct, activity, Accum, beamCfg, isoCfg, CI, q };
+  // temperature (K) where maximum power falls to half its 300 K value on the cold side; bisection to under 1 K
+  function halfPowerT(s, gen) {
+    const P = T => DEV.iv(DEV.setup(Object.assign({}, s, { T })), gen).Pm, half = P(300) / 2; let lo = 80, hi = 300;
+    if (P(lo) >= half) return NaN; // no collapse inside the range
+    while (hi - lo > 0.5) { const m = (lo + hi) / 2; if (P(m) < half) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  root.SIM = { halfPowerT, ISO, specAct, activity, Accum, beamCfg, isoCfg, CI, q };
 })(typeof window !== 'undefined' ? window : globalThis);

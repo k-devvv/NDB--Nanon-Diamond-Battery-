@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Diamond battery lab</title>
-<meta name="claude:search" content="A real-time virtual laboratory for diamond betavoltaic (nuclear diamond) batteries. A 3D lab holds a glovebox, MPCVD reactor, cryogenic probe station with parameter analyzer, SEM with EBIC, alpha spectroscopy chain and a production bench; a scattering electron Monte Carlo and a device model run live behind each instrument. It validates itself against published diamond betavoltaic experiments and lists every known flaw.">
+<meta name="description" content="A real-time virtual laboratory for diamond betavoltaic (nuclear diamond) batteries. A 3D lab holds a glovebox, MPCVD reactor, cryogenic probe station with parameter analyzer, SEM with EBIC, alpha spectroscopy chain and a production bench; a scattering electron Monte Carlo and a device model run live behind each instrument. It validates itself against published diamond betavoltaic experiments and lists every known flaw.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -43,6 +43,7 @@ th{color:var(--mute);font-weight:500}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
 .tag{position:absolute;font-size:13px;color:#cfe9e5;background:rgba(6,16,18,.75);padding:4px 8px;border-radius:6px;pointer-events:none}
 #loading{left:12px;top:12px}
+#hint3d{left:12px;bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:40px;border-radius:999px;border:1px solid #2f4b4f;background:#0f2427;color:#d7ece9;padding:4px 14px;cursor:pointer;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -71,12 +72,13 @@ th{color:var(--mute);font-weight:500}
 <section class="band top">
  <div class="wrap">
   <h1>Diamond battery lab</h1>
-  <p class="note" id="headline">A real-time virtual lab, checked against published diamond cells. A 6 µm membrane collects about 99% of Ni-63 charge, yet every design here converts only about 3–4% of decay energy.</p>
+  <p class="note" id="headline">A real-time virtual lab, checked against published diamond cells. A 6 µm membrane collects about 99% of Ni-63 charge, yet with a 2 µm source no design here turns more than about 3% of the decay energy into electricity.</p>
   <div class="grid">
    <div class="left">
     <div class="stage" id="stage">
      <canvas id="gl" aria-label="3D laboratory with glovebox, MPCVD reactor, probe station and parameter analyzer, SEM with EBIC, alpha spectroscopy chain and production bench. Click an instrument to open it."></canvas>
      <div class="tag" id="loading">Loading 3D lab…</div>
+     <div class="tag" id="hint3d" hidden></div>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Instruments"></div>
     <div class="mc">
@@ -191,7 +193,7 @@ svg.ch{width:100%;height:260px;display:block;margin-top:10px}
 <section class="band">
  <div class="wrap two">
   <div><h2 id="ivH">I-V on the parameter analyzer</h2><p class="note" id="ivN">Line: device model. Dots: what the instrument records, with its offset, gain error and noise.</p><svg class="ch" id="ivc" role="img" aria-label="Current-voltage curve"></svg></div>
-  <div><h2 id="sxH">Collection by depth</h2><p class="note" id="sxN">Bars: where electron-hole pairs are made. Line: chance each pair is collected at the maximum-power voltage. Dashed: depleted region.</p><svg class="ch" id="sxc" role="img" aria-label="Instrument result chart"></svg></div>
+  <div><h2 id="sxH">Collection by depth</h2><p class="note" id="sxN">Bars: where electron-hole pairs are made. Line: chance each pair is collected at the maximum-power voltage. Shaded: depleted region.</p><svg class="ch" id="sxc" role="img" aria-label="Instrument result chart"></svg></div>
  </div>
 </section>
 
@@ -213,7 +215,7 @@ svg.ch{width:100%;height:260px;display:block;margin-top:10px}
 <section class="band" style="background:var(--panel)">
  <div class="wrap">
   <h2>Flaws found in the earlier simulation, and what changed</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>Flaw</th><th>Fix in this version</th><th>Status</th></tr></thead><tbody id="ft"></tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Flaw</th><th>Fix in this version</th><th>Status</th></tr></thead><tbody id="flawT"></tbody></table></div>
  </div>
 </section>
 

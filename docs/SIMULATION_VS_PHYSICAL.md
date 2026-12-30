@@ -1,6 +1,6 @@
 # Simulation vs physical lab: where they differ and how they converge
 
-The simulator and a real lab obey the same physics: beta decay, electron scattering, pair creation in diamond and diode behaviour. They differ because the simulator leaves some effects out and guesses some parameters that a lab has to measure. Each measurement in a real lab replaces one guess, so the two results close in on each other. Nothing in the physics lets a real cell beat the limits the simulator computes.
+The simulator and a real lab obey the same physics: beta decay, electron scattering, pair creation in diamond and diode behaviour. They differ because the simulator leaves some effects out and guesses some parameters that a lab has to measure. Each measurement in a real lab replaces one guess, so the two results close in on each other. For the same source and the same material parameters, a real cell should not beat the simulator. A better parameter than the one assumed here (a longer lifetime, a higher barrier, a thinner source) would move the limit itself.
 
 This document compares the two step by step, using the published papers in [`data/benchmarks.json`](../data/benchmarks.json).
 
@@ -60,7 +60,7 @@ Three pieces of physics are the same in both worlds and bound every real result:
 2. **Each pair costs ≈13 eV in diamond.** This caps current at `q × (energy deposited) / 13 eV`, even with perfect collection. A real cell can only fall short of it.
 3. **Voltage is capped by the junction.** Voc < Vbi < E_gap (5.47 eV). Diamond p-n junctions reach Vbi ≈ 4.7 V and Schottky contacts ≈1.9 V in this model, consistent with the 4.26 V and 1.85 V measured by Shimaoka and Delfaure.
 
-So the simulator gives hard upper bounds, and a real cell lands somewhere below them. Calibration is the process of finding out where, one factor at a time. Once a real cell has been through the measurements below, the simulator's job is no longer to guess. It predicts the *next* design with the measured parameters in place. That is where it has already worked: for the CEA membrane it predicted current within 2% and fill factor within 4% without being tuned to them.
+So for a given design the simulator gives upper bounds, and a real cell lands somewhere below them. Calibration is the process of finding out where, one factor at a time. Once a real cell has been through the measurements below, the simulator's job is no longer to guess. It predicts the *next* design with the measured parameters in place. That is where it has already worked: for the CEA membrane it predicted current within 2% and fill factor within 4% without being tuned to them.
 
 ---
 

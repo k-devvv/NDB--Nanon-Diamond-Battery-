@@ -27,10 +27,10 @@ It started as a critique of NDB, Inc.'s "1,000-year nano diamond battery" claims
 | Can charge collection reach 97–99%? | **Yes.** A 6 µm intrinsic diamond membrane with a Pt Schottky contact collects **≈99%** of Ni-63 charge at maximum power. **≈90%** of small cells pass a 97% spec. |
 | Does that make a better battery? | **No.** That cell converts only **≈2.9%** of decay energy to electricity, because its voltage is ≈1.6 V. |
 | What about the best published diamond diode (NIMS p-n)? | It collects only **≈75%** of Ni-63 charge, and its total efficiency is **2.6–4%**. The exact figure depends on dark I-V data that has never been published. |
-| Total efficiency ceiling? | About **3–5%** for real designs. Each electron-hole pair costs ≈13 eV, and the cells give 1.6–4.3 V. |
+| Total efficiency ceiling? | About **3%** with a 2 µm Ni-63 source (≈4% if the NIMS diode's losses are resistive). This is a trade-off, not a fixed ceiling: a 0.2 µm source absorbs less of its own output and reaches **≈8%**, but gives only ≈18 nW/cm². Above about 3 µm, extra nickel adds almost no power. |
 | Power density? | Tens of **nanowatts per cm²** for a 2 µm, 20%-enriched Ni-63 source. That is enough for ultra-low-power sensors, not phones or cars. |
 | What limits yield at large area? | Killer defects in the diamond. At 19 defects/cm², 1 mm² cells yield ≈73% and 1 cm² cells yield ≈0%. |
-| What can it run in the real world? | About 1 cm² runs a 45 nA real-time clock directly for decades. A 10 cm² power-gated LoRa sensor sends ≈4 messages a day. A standard harvester chip (BQ25570) needs ≈57 cm² just to stay awake. See [docs/REAL_WORLD_SCENARIOS.md](docs/REAL_WORLD_SCENARIOS.md). |
+| What can it run in the real world? | About 1 cm² runs a 45 nA real-time clock directly for decades. A 10 cm² power-gated LoRa sensor sends ≈4 messages a day. A standard harvester chip (BQ25570) needs ≈57 cm² just to stay awake, and ≈590 cm² to start itself from empty. See [docs/REAL_WORLD_SCENARIOS.md](docs/REAL_WORLD_SCENARIOS.md). |
 
 ---
 
@@ -41,7 +41,7 @@ It started as a critique of NDB, Inc.'s "1,000-year nano diamond battery" claims
 - **`src/transport.js`: electron Monte Carlo.**
   - Simulates every elastic collision (Browning's Mott-fitted cross-section) with Joy–Luo / ICRU-37 stopping power, through 1D multilayer stacks.
   - Energy is conserved to ~1e-14.
-  - Runs about 20,000 electrons per second in a browser.
+  - Runs roughly 10,000–20,000 electrons per second in a browser, depending on the computer.
 - **`src/device.js`: diamond diode physics.**
   - Built-in voltage from Fermi levels, with incomplete ionisation of the deep dopants (B 0.37 eV, P 0.57 eV).
   - Collection through Donolato reciprocity: two-carrier Hecht trapping in the depletion region, and analytic diffusion with surface recombination elsewhere.
@@ -90,7 +90,7 @@ Every row is labelled honestly:
 | Neubert 1980 (carbon) | Backscatter, 20 / 50 keV | 6.4% / 5.5% | 5.5% / 5.1% | Independent (−15% / −8%) |
 | Delfaure 2016 (CEA PIM) | Short-circuit current | 7.12 µA | 7.24 µA | Independent |
 | Delfaure 2016 (CEA PIM) | Charge collection / fill factor | 98% / 0.80 | 98.8% / 0.83 | Independent |
-| Shimaoka 2024 (NIMS) | Low-temperature collapse | < 100 K | ≈ 125 K | Independent (miss) |
+| Shimaoka 2024 (NIMS) | Low-temperature collapse | < 100 K | ≈ 145 K | Independent (miss) |
 | Shimaoka 2020 (NIMS p-n) | Collection at 5–20 keV, fill factor | (4 + 3 points) | within ±8% | Fitted |
 | Bormashov 2015 (TISNCM) | Power at 5 mCi/cm² Ni-63 | 3.0 nW/cm² | 3.07 nW/cm² | Not independent |
 
@@ -99,7 +99,7 @@ Every row is labelled honestly:
 Reproduce the fits from the command line (Node 18+, no dependencies):
 
 ```bash
-npm test                      # 18 physics and scenario tests, ~2 s (also run by CI on every push)
+npm test                      # 23 physics, scenario and page tests, ~3 s (also run by CI on every push)
 npm run validate:transport    # transport vs backscatter, ranges, Ni-63 emission
 npm run validate:nims         # NIMS diode fit and Ni-63 prediction
 npm run validate:membrane     # membrane designs, collection and yield
@@ -112,11 +112,11 @@ npm run validate:scenarios    # real-world loads: clock, LoRa node, harvester ch
 
 1. **Which design wins.** The p-n diode and the membrane both sit near 3%. The tie-breaker is the diode's dark I-V curve, which no paper publishes.
 2. **Exact efficiency of a real cell.** Barrier height (±0.1 eV moves power by 10–15%), lifetimes, surface recombination, contact thickness and source activity must be measured.
-3. **Low-temperature behaviour.** Hopping conduction in heavily doped layers is missing, so the collapse comes about 25 K too warm.
+3. **Low-temperature behaviour.** Hopping conduction in heavily doped layers is missing, so the collapse comes at least 45 K too warm (≈145 K against below 100 K measured).
 4. **Real lifespan.** Contact and packaging ageing, and C-14 → nitrogen transmutation, aren't modelled.
 5. **Real manufacturing yield.** Defect density and process scatter are assumptions.
 6. **Carbon-14 cells.** No published C-14 diamond cell has a full I-V curve to validate against.
-7. **Ni-63 source output vs thickness.** There is no measured reference; the only published value is another simulation.
+7. **Ni-63 source output vs thickness.** There is no measured reference. Two published simulations give about 3.2–3.3 µW/cm² per face for a thick pure source, twice the 1.7 found here; that is above even the 2.5 this model gives with scattering switched off, so its own value is kept. If they are right, the efficiencies here are too low.
 8. **Engine limits.** Geometry is 1D, with no energy-loss straggling or secondary electrons.
 9. **Anything non-technical.** Cost, licensing, isotope supply and the market are out of scope.
 
@@ -133,7 +133,7 @@ The simulator and a real lab follow the same physics, so they converge through m
 | Energy delivered per pair (Voc·FF ÷ 13 eV) | 11.4% | 17.0% | Dark and isotope I-V |
 | **Total efficiency** | **2.89%** | **2.94%** | Isotope I-V ÷ decay power |
 
-A real cell can match these factors but not beat them under the same assumptions. Self-absorption, the 13 eV pair cost and the junction voltage limit are fixed by physics. The full comparison, effect by effect, along with the calibration loop and the results that would prove the model wrong, is in **[docs/SIMULATION_VS_PHYSICAL.md](docs/SIMULATION_VS_PHYSICAL.md)**.
+A real cell can match these factors but not beat them under the same assumptions. For a given source thickness and junction, self-absorption, the 13 eV pair cost and the voltage limit are fixed by physics; a thinner source or a higher barrier changes the design, not the rules. The full comparison, effect by effect, along with the calibration loop and the results that would prove the model wrong, is in **[docs/SIMULATION_VS_PHYSICAL.md](docs/SIMULATION_VS_PHYSICAL.md)**.
 
 ---
 
@@ -157,7 +157,7 @@ A real cell can match these factors but not beat them under the same assumptions
 src/         transport.js · device.js · sim.js · scenario.js   (simulation engines)
 web/         index.html · app.js                    (3D virtual lab)
 data/        benchmarks.json · materials.json · lab.json   (sourced reference data)
-validation/  validate_transport.js · refit.js · memb.js    (reproducible fits)
+validation/  validate_transport.js · refit.js · memb.js · scenarios.js    (reproducible fits)
 test/        smoke.js                                     (physics smoke tests, run by CI)
 docs/        SIMULATION_VS_PHYSICAL.md · REAL_WORLD_SCENARIOS.md · EVIDENCE.md
 media/       screenshots, GIFs and walkthrough video
@@ -181,7 +181,7 @@ Every claim in this README is mapped to its evidence (published measurement, dat
 - Belghachi et al. 2019, Ni-63 source model: <https://arxiv.org/abs/1903.09098>
 - Hirano et al. 2018, scCVD diamond µτ by alpha CCE: <https://onlinelibrary.wiley.com/doi/full/10.1002/pssa.201800333>
 - Micro Crystal RV-3028-C7, Semtech SX1276, TI BQ25570 and Cymbet CBC050 datasheets: linked in [docs/REAL_WORLD_SCENARIOS.md](docs/REAL_WORLD_SCENARIOS.md)
-- SEC litigation release 26323 on NDB, Inc. (2025): <https://pubt.io/view/D064540A7B2B643B0A1853B162DAD89A13D47AD5>
+- SEC litigation release 26323 on NDB, Inc. (2025): <https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26323>
 
 Every number in `data/*.json` carries its own source URL and a confidence label.
 

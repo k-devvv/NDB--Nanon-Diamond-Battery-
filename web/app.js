@@ -75,10 +75,10 @@ function accFor(cfg) {
 }
 const TARGET = 30000;
 function stepMC() {
-  const cfg = isoConfig(), A = accFor(cfg); S.cfg = cfg; S.acc = A;
+  const cfg = isoConfig(), A = accFor(cfg); S.cfg = cfg; S.acc = A; S.tracks = A.paths || (A.paths = []); // paths belong to one geometry
   if (A.N < TARGET) {
     const before = A.layers ? cfg.dev.reduce((s, i) => s + A.layers[i].e, 0) : 0;
-    const t0 = performance.now(), r = A.step(600, 5), dt = performance.now() - t0; S.rate = S.rate ? 0.8 * S.rate + 0.2 * (600 / dt * 1000) : 600 / dt * 1000; if (r.tracks) S.tracks = r.tracks.concat(S.tracks).slice(0, 60);
+    const t0 = performance.now(), r = A.step(600, 5), dt = performance.now() - t0; S.rate = S.rate ? 0.8 * S.rate + 0.2 * (600 / dt * 1000) : 600 / dt * 1000; if (r.tracks) S.tracks = A.paths = r.tracks.concat(A.paths).slice(0, 60);
     const after = cfg.dev.reduce((s, i) => s + A.layers[i].e, 0); A.chunk.push((after - before) / 600);
     return true;
   }
@@ -132,6 +132,10 @@ function chart(svg, o) {
 }
 const ticks = (a, b, n = 4) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 
+const IV0 = { h: $('ivH').textContent, n: $('ivN').textContent };
+function clearIV() { // a finished sweep describes one cell and one instrument: drop its dots, heading and readouts together
+  if (!S.ivData) return; S.ivData = null; $('ivH').textContent = IV0.h; $('ivN').textContent = IV0.n; ['mIsc', 'mVoc', 'mFF', 'mT'].forEach(id => { $(id).textContent = '–'; });
+}
 function drawIV() {
   const r = S.res; if (!r) return; const svg = $('ivc'), area = Math.pow(10, +$('area').value);
   const pts = r.pts.map(p => [p[0], p[1] * area]), Im = Math.max(...pts.map(p => p[1]), 1e-30), Vx = Math.max(r.Voc * 1.08, 0.5);
@@ -259,13 +263,14 @@ async function runAge() {
 
 // ---------------- validation
 const VROWS = [];
-function vrow(exp, qty, pub, sim, role, fmtf, url) { VROWS.push({ exp, qty, pub, sim, role, fmtf, url }); }
+function vrow(exp, qty, pub, sim, role, fmtf, url, pubTxt) { VROWS.push({ exp, qty, pub, sim, role, fmtf, url, pubTxt }); } // pubTxt: published value that is a bound, not a number
 const IND = 'Independent prediction';
+const halfPowerT = SIM.halfPowerT;
 function renderV() {
   $('vt').innerHTML = VROWS.map(r => {
     const e = Number.isFinite(r.pub) && Number.isFinite(r.sim) && r.pub !== 0 ? (r.sim / r.pub - 1) : NaN, ae = Math.abs(e);
     const cls = !Number.isFinite(e) ? '' : ae <= 0.05 ? 'good' : ae <= 0.15 ? 'fair' : 'bad', f = r.fmtf || (v => fmt(v, 2));
-    return `<tr><td><a href="${esc(r.url)}">${esc(r.exp)}</a></td><td>${esc(r.qty)}</td><td>${esc(f(r.pub))}</td><td>${esc(Number.isFinite(r.sim) ? f(r.sim) : '–')}</td><td class="${cls}">${Number.isFinite(e) ? (e >= 0 ? '+' : '') + pct(e, 1) : '–'}</td><td>${esc(r.role)}</td></tr>`;
+    return `<tr><td><a href="${esc(r.url)}">${esc(r.exp)}</a></td><td>${esc(r.qty)}</td><td>${esc(r.pubTxt || f(r.pub))}</td><td>${esc(Number.isFinite(r.sim) ? f(r.sim) : '–')}</td><td class="${cls}">${Number.isFinite(e) ? (e >= 0 ? '+' : '') + pct(e, 1) : '–'}</td><td>${esc(r.role)}</td></tr>`;
   }).join('');
   const ind = VROWS.filter(r => r.role.startsWith(IND) && Number.isFinite(r.sim / r.pub)), ok = ind.filter(r => Math.abs(r.sim / r.pub - 1) <= 0.1).length;
   if (ind.length) $('vH').textContent = `${ok} of ${ind.length} independent predictions land within 10% of published measurements`;
@@ -274,7 +279,7 @@ async function runValidation() {
   busy(true, 'Validation: transport…'); VROWS.length = 0;
   const U = { joy: 'https://www.classe.cornell.edu/~critten/cesrta/ecloud/doc/DCJoy_database_04_02.doc', neu: 'https://www.ge.infn.it/geant4/temp/mincheol/neubert_1980.pdf', est: 'https://atom.kaeri.re.kr/cgi-bin/w3estar?m=6', shim: 'https://hal.science/hal-04094877v1/document', shim24: 'https://ui.adsabs.harvard.edu/abs/2024IEDL...45...96S/abstract', del: 'https://www.osti.gov/biblio/22590816', bor: 'https://onlinelibrary.wiley.com/doi/abs/10.1002/pssa.201532214' };
   const P = v => pct(v, 1), bs = {};
-  for (const [m, E] of [['diamond', 20], ['diamond', 50], ['nickel', 20]]) { await wait(); bs[m + E] = ETR.run({ layers: [{ mat: m, t_um: m === 'nickel' ? 20 : 40 }], beam: { E_keV: E, normal: true }, N: 20000, seed: 5 }).backscatterCoeff; }
+  for (const [m, E] of [['diamond', 20], ['nickel', 20]]) { await wait(); bs[m + E] = ETR.run({ layers: [{ mat: m, t_um: m === 'nickel' ? 20 : 40 }], beam: { E_keV: E, normal: true }, N: 20000, seed: 5 }).backscatterCoeff; }
   vrow('Joy database, carbon (3 measured sets)', 'Backscatter at 20 keV', 0.057, bs.diamond20, IND + ' (transport)', P, U.joy);
   vrow('Neubert 1980, carbon', 'Backscatter at 20 keV', 0.064, bs.diamond20, IND + ' (transport)', P, U.neu);
   vrow('Neubert 1980, carbon', 'Backscatter at 50 keV', 0.055, ETR.run({ layers: [{ mat: 'diamond', t_um: 60 }], beam: { E_keV: 50, normal: true }, N: 20000, seed: 6 }).backscatterCoeff, IND + ' (transport)', P, U.neu);
@@ -288,7 +293,7 @@ async function runValidation() {
   for (const E of [10, 15, 20]) vrow('Shimaoka 2020, NIMS p-n', `Fill factor at ${E} keV`, Fm[E], DEV.iv(o, gens[E].g).FF, 'Fitted (ideality 5 and dark current)', v => fmt(v, 3), U.shim);
   for (const E of [5, 10, 20]) vrow('Shimaoka 2020, NIMS p-n', `Voc at ${E} keV`, Vm[E], DEV.iv(o, gens[E].g).Voc, 'Weak check (measured Voc barely changes)', v => fmt(v, 2) + ' V', U.shim);
   for (const E of [10, 20]) { const r = DEV.iv(o, gens[E].g); vrow('Shimaoka 2020, NIMS p-n', `Output ÷ beam power at ${E} keV`, Pm[E], r.Pm / (Ib / area * E * 1e3), 'Consistency check (product of fitted values)', P, U.shim); }
-  { let Tc = NaN; const e300 = DEV.iv(o, gens[15].g).Pm; for (const T of [300, 275, 250, 225, 200, 175, 150, 125, 100, 80]) { const r = DEV.iv(DEV.setup(Object.assign({}, N.s, { T })), gens[15].g); if (r.Pm < e300 / 2) { Tc = T; break; } } vrow('Shimaoka 2024, NIMS p-n', 'Temperature where efficiency halves (published: collapse below 100 K)', 100, Tc, IND + ' (dopant freeze-out)', v => Number.isFinite(v) ? '≈' + Math.round(v) + ' K' : '–', U.shim24); }
+  { const Tc = halfPowerT(N.s, gens[15].g); vrow('Shimaoka 2024, NIMS p-n', 'Temperature where efficiency halves', 100, Tc, IND + ' (dopant freeze-out)', v => Number.isFinite(v) ? '≈' + Math.round(v) + ' K' : '–', U.shim24, 'below 100 K'); }
   renderV(); $('status').textContent = 'Validation: CEA and TISNCM cells…'; await wait();
   { const C = DEVS.cea, c = SIM.beamCfg(20, C.s, C.metal, 5), A = new SIM.Accum(c); A.step(15000); const eta = A.nBack / A.N, g = A.gen([c.dev], 5.19e-9 / q / 0.01), r = DEV.iv(DEV.setup(C.s), g);
     vrow('Delfaure 2016, CEA PIM', 'Short-circuit current, 20 keV, 5.19 nA', 7.12e-6, r.Isc * 0.01, IND + ' (Pt 10 nm assumed)', v => eng(v, 'A'), U.del);
@@ -316,7 +321,8 @@ function runField() {
   if (!e.clock.voltOK) warn.push(`Cell voltage ${fmt(cell.Vm, 2)} V is outside the clock's 1.1–5.5 V range.`);
   if (!e.gated.storeTempOK) warn.push('The thin-film battery is rated −20 to +70 °C; at this temperature it needs a different storage part.');
   if (!e.gated.pulseOK) warn.push(`The radio's ${fmt(P.radio.Itx * 1e3, 0)} mA transmit burst is far above the thin-film battery's 300 µA pulse limit, so a ${fmt(e.gated.capF * 1e3, 1)} mF low-leakage capacitor must carry each message.`);
-  if (!e.standard.coldStartOK) warn.push('Cell voltage is below the harvester chip’s 0.6 V cold-start threshold.');
+  if (!e.standard.coldVoltOK) warn.push('Cell voltage is below the harvester chip’s 0.6 V cold-start threshold.');
+  else if (!e.standard.coldStartOK) warn.push(`The harvester chip also needs about 15 µW to start from empty, or ≈${fmt(e.standard.coldAreaNeeded, 0)} cm² of cell, so its storage must be charged beforehand.`);
   $('fW').textContent = warn.join(' ');
   const pts = []; for (let i = 0; i <= 60; i++) { const a = Math.pow(10, -0.3 + 2 * i / 60), x = SCN.evaluate(cell, Object.assign({}, opt, { area: a })); pts.push([a, Math.max(x.gated.perDay, 0.001)]); }
   const cur = [[area, Math.max(e.gated.perDay, 0.001)]], ymax = Math.max(1, ...pts.map(p => p[1])) * 1.3;
@@ -335,11 +341,11 @@ const FLAWS = [
   ['Arbitrary 2% compensation in the p+ layer (round 2)', 'Removed; it had forced fill-factor loss into series resistance', 'Fixed'],
   ['“Fully depleted” membrane was not depleted (round 2)', 'Intrinsic-grade doping (1e11 cm⁻³) so the membrane is depleted to its back face, as CEA reports', 'Fixed'],
   ['Validation headline counted fitted and built-in rows as predictions (round 2)', 'Each row now says fitted, weak check, consistency check or independent prediction; the headline counts only independent ones', 'Fixed'],
-  ['No temperature physics', 'Band gap, densities of states, dopant freeze-out, mobility and series resistance vary with temperature', 'Fixed; collapse near 150 K vs below 100 K measured (no hopping conduction)'],
+  ['No temperature physics', 'Band gap, densities of states, dopant freeze-out, mobility and series resistance vary with temperature', 'Fixed; collapse near 145 K vs below 100 K measured (no hopping conduction)'],
   ['Source set by a purity slider; Ni-63 activity 7% low', 'Areal activity in mCi/cm² from thickness and enrichment at nickel’s atom density', 'Fixed'],
   ['No instruments or validation', 'Virtual 4200A-SCS, B2987B, SEM-EBIC and alpha chain with datasheet limits; live comparison with published cells', 'Fixed'],
   ['p-n vs membrane ranking', 'Depends on whether the NIMS fill-factor loss is ideality or series resistance: 2.6–3.3% vs about 4% total efficiency. Needs the diode’s dark I-V, which no paper publishes', 'Open'],
-  ['Ni-63 emission reference was a simulation, not a measurement', 'No measured emission-vs-thickness data found; transport gives 1.70 µW/cm² per face at saturation', 'Open'],
+  ['Ni-63 emission reference was a simulation, not a measurement', 'No measured emission-vs-thickness data found. Transport gives about 1.7 µW/cm² per face at saturation; two published simulations give 3.2–3.3, above even the 2.5 found here with no scattering', 'Open'],
 ];
 const INSTR = [
   ['Glovebox', 'MBRAUN LABmaster pro + Hidex 300 SL LSC', '<1 ppm O₂/H₂O; NIST SRM 4226d Ni-63 standard ±0.84%', 'Activity uncertainty flows straight into efficiency', 'https://www.hidex.com/material/hidex-wipe-testing'],
@@ -350,12 +356,12 @@ const INSTR = [
   ['SEM + EBIC', 'ZEISS GeminiSEM 450 + Kleindiek EBIC', '0.02–30 kV, 3 pA–40 nA; amplifier floor 15 fA', 'Mono-energetic beam ≠ isotope spectrum; Faraday-cup accuracy', 'https://www.kleindiek.com/products/add-on-tools/ebic-analog'],
   ['Alpha chain', 'ORTEC AM-1 Am-241, Cremat CR-110, ORTEC 672, EASY-MCA-8k', 'CR-110: 200 e⁻ + 4 e⁻/pF; MCA INL ≤0.025%', 'Peak width and channel size limit CCE precision to ~0.1%', 'https://iris.wiki.triumf.ca/w/images/4/47/CR-110.pdf'],
   ['Field test', 'Micro Crystal RV-3028-C7 real-time clock', '45 nA at 3 V, 1.1–5.5 V, −40 to +85 °C', 'Smallest continuous load the cell must carry', 'https://www.microcrystal.com/en/products/real-time-clock-rtc-modules/rv-3028-c7/'],
-  ['Field test', 'Semtech SX1276 LoRa transceiver', 'Sleep 0.2 µA; ≈28 mA transmit at +14 dBm', 'Sleep alone exceeds the cell’s output, so the radio must be fully power-gated', 'https://www.semtech.com/products/wireless-rf/lora-transceivers/SX1276'],
-  ['Field test', 'TI BQ25570 harvester power manager', '488 nA quiescent; 0.6 V cold start', 'Needs ≈55 cm² of cell just to stay awake', 'https://www.ti.com/product/BQ25570'],
+  ['Field test', 'Semtech SX1276 LoRa transceiver', 'Sleep 0.2 µA; ≈28 mA transmit at +13 dBm', 'Sleep alone exceeds the cell’s output, so the radio must be fully power-gated', 'https://www.semtech.com/products/wireless-rf/lora-transceivers/SX1276'],
+  ['Field test', 'TI BQ25570 harvester power manager', '488 nA quiescent; cold start needs 0.6 V and 15 µW', 'Needs ≈55–57 cm² of cell just to stay awake, and hundreds more to start from empty', 'https://www.ti.com/product/BQ25570'],
   ['Field test', 'Cymbet EnerChip CBC050 thin-film battery', '50 µAh at 3.8 V; ≈4%/year self-discharge; 300 µA pulse limit; −20 to +70 °C', 'Cannot supply radio bursts; a capacitor must', 'https://docs.rs-online.com/b286/0900766b810d31ce.pdf'],
   ['Production', 'HORIBA LabRAM HR Evolution', 'Raman/PL mapping, sub-µm confocal', 'Only an indirect proxy for electrical quality', 'https://www.horiba.com/fileadmin/uploads/Scientific/Documents/Raman/labrambro.pdf'],
 ];
-$('ft').innerHTML = FLAWS.map(f => `<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td class="${f[2].startsWith('Fixed') ? (f[2] === 'Fixed' ? 'good' : 'fair') : 'bad'}">${esc(f[2])}</td></tr>`).join('');
+$('flawT').innerHTML = FLAWS.map(f => `<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td class="${f[2].startsWith('Fixed') ? (f[2] === 'Fixed' ? 'good' : 'fair') : 'bad'}">${esc(f[2])}</td></tr>`).join('');
 $('it').innerHTML = INSTR.map(i => `<tr><td>${esc(i[0])}</td><td><a href="${esc(i[4])}">${esc(i[1])}</a></td><td>${esc(i[2])}</td><td>${esc(i[3])}</td></tr>`).join('');
 const SRC = [
   ['Shimaoka et al. 2020, ultrahigh conversion efficiency of a diamond p-n betavoltaic (NIMS)', 'https://hal.science/hal-04094877v1/document'],
@@ -371,12 +377,12 @@ const SRC = [
   ['Betavoltaic device overview (Wikipedia)', 'https://en.wikipedia.org/wiki/Betavoltaic_device'],
 ];
 $('srcs').innerHTML = SRC.map(s => `<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join('');
-$('verdict').textContent = 'Collection of 97–99% is reachable in this lab: a 6 µm intrinsic membrane with a Pt Schottky contact collects about 99% of Ni-63 charge at maximum power, and about 89% of small cells meet a 97% spec. That does not make it the best battery: it converts only about 3% of decay energy, the same range as the NIMS p-n diode (2.6–3.3%, about 4% if its losses are resistive). The engines fit the NIMS beam data closely and independently predict the CEA membrane’s current, collection and fill factor within a few percent; they miss the low-temperature collapse by about 50 K. This is a tool for planning experiments, not a replacement for them: barrier heights, lifetimes, dark I-V and source activity have to be measured on real cells.';
+$('verdict').textContent = 'Collection of 97–99% is reachable in this lab: a 6 µm intrinsic membrane with a Pt Schottky contact collects about 99% of Ni-63 charge at maximum power, and about 89% of small cells meet a 97% spec. That does not make it the best battery: it converts only about 3% of decay energy, the same range as the NIMS p-n diode (2.6–3.3%, about 4% if its losses are resistive). The engines fit the NIMS beam data closely and independently predict the CEA membrane’s current, collection and fill factor within a few percent; they put the low-temperature collapse near 145 K, at least 45 K too warm. The 3% is for a 2 µm Ni-63 source: a thinner source is more efficient (about 8% at 0.2 µm) but gives far less power per cm². This is a tool for planning experiments, not a replacement for them: barrier heights, lifetimes, dark I-V and source activity have to be measured on real cells.';
 
 // ---------------- MC cross-section canvas
 function drawMC() {
   const cv = $('mcv'), dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
-  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const pw = Math.round(w * dpr), ph = Math.round(h * dpr); if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; } // rounded: fractional screen scaling (125%) otherwise rebuilds the canvas every frame
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
   const cfg = S.cfg; if (!cfg) return; const L = cfg.run.layers;
   const wt = L.map(l => Math.sqrt(Math.max(l.t_um, 0.02))), tot = wt.reduce((a, b) => a + b, 0), hs = wt.map(x => x / tot * (h - 4));
@@ -398,11 +404,16 @@ function drawMC() {
 // ---------------- 3D lab
 function lab3d() {
   if (!window.THREE) { $('loading').textContent = '3D view unavailable; every instrument still works.'; return null; }
-  $('loading').remove();
   const canvas = $('gl'), stage = $('stage'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  $('loading').remove(); // only once WebGL works, so the fallback message has somewhere to go
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 16 / 10, 0.1, 200); cam.position.set(0, 12.5, 15.5);
   const ctl = new THREE.OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.maxPolarAngle = 1.45; ctl.minDistance = 5; ctl.maxDistance = 30; ctl.target.set(0, 0.8, 0);
+  // let the page scroll past the 3D view: zoom needs Ctrl/Cmd + wheel (or a trackpad pinch), touch needs two fingers
+  stage.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) e.stopPropagation(); }, { capture: true, passive: true });
+  ['touchstart', 'touchmove'].forEach(t => stage.addEventListener(t, e => { if (e.touches.length < 2) e.stopPropagation(); }, { capture: true, passive: true }));
+  $('hint3d').textContent = matchMedia('(pointer: coarse)').matches ? 'Two fingers to turn and zoom' : 'Drag to turn · Ctrl + scroll to zoom'; $('hint3d').hidden = false;
+  let seen = true; new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }).observe(stage); // do not draw the lab while it is off screen
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   scene.add(new THREE.HemisphereLight(0xdff7ff, 0x0b1a1c, 0.75)); const key = new THREE.DirectionalLight(0xffffff, 0.8); key.position.set(6, 12, 8); scene.add(key);
   const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.25 }, o));
@@ -461,10 +472,10 @@ function lab3d() {
   const api = { focus(id) { const gg = groups[id]; if (!gg) return; tgt.set(gg.position.x, 0.9, gg.position.z); Object.entries(groups).forEach(([k, v]) => { v.userData.ring.material.opacity = k === id ? 0.9 : 0; }); },
     pulse: 0, beamOn: false };
   let t = 0;
-  (function frame() { t += 0.016; ctl.target.lerp(tgt, 0.06); if (!still) { plasma.material.opacity = 0.6 + 0.3 * Math.sin(t * 6); plasma.scale.setScalar(1 + 0.08 * Math.sin(t * 9)); plasma.scale.z = 0.4; }
+  (function frame() { requestAnimationFrame(frame); if (!seen) return; t += 0.016; ctl.target.lerp(tgt, 0.06); if (!still) { plasma.material.opacity = 0.6 + 0.3 * Math.sin(t * 6); plasma.scale.setScalar(1 + 0.08 * Math.sin(t * 9)); plasma.scale.z = 0.4; }
     beam.material.opacity = api.beamOn ? 0.5 + 0.4 * Math.sin(t * 30) : 0; ivScreen.material.color.setHSL(0.53, 0.6, S.busy && S.station === 'iv' ? 0.25 + 0.1 * Math.sin(t * 8) : 0.15);
     mcaScreen.material.color.setHSL(0.94, 0.7, S.busy && S.station === 'alpha' ? 0.3 : 0.08);
-    ctl.update(); renderer.render(scene, cam); requestAnimationFrame(frame); })();
+    ctl.update(); renderer.render(scene, cam); })();
   return api;
 }
 
@@ -473,13 +484,13 @@ function busy(on, msg) { S.busy = on; document.querySelectorAll('.bench button')
 function select(id) {
   S.station = id; document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.p === id));
   document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'));
-  if (S.lab) S.lab.focus(id); if (id !== 'iv') { S.ivData = null; } evaluate();
+  if (S.lab) S.lab.focus(id); if (id !== 'iv') clearIV(); evaluate();
 }
 $('chips').innerHTML = STATIONS.map(([id, n]) => `<button type="button" data-id="${id}" aria-pressed="${id === 'source'}">${esc(n)}</button>`).join('');
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(b.dataset.id); });
-['ts', 'enr', 't2', 'N2', 'tq', 'sf', 'nx', 'pb', 'T', 'area', 'ib', 'dth', 'bias', 'mth', 'mte', 'spec', 'd0'].forEach(id => $(id).addEventListener('input', () => { labels(); S.ivData = null; clearTimeout(S.tm); S.tm = setTimeout(evaluate, 60); }));
+['ts', 'enr', 't2', 'N2', 'tq', 'sf', 'nx', 'pb', 'T', 'area', 'ib', 'dth', 'bias', 'mth', 'mte', 'spec', 'd0'].forEach(id => $(id).addEventListener('input', () => { labels(); clearIV(); clearTimeout(S.tm); S.tm = setTimeout(evaluate, 60); }));
 ['fa', 'fy', 'ft', 'fsf', 'fov'].forEach(id => $(id).addEventListener('input', () => { labels(); clearTimeout(S.tf); S.tf = setTimeout(runField, 30); }));
-['iso', 'geo'].forEach(id => $(id).addEventListener('change', () => { labels(); evaluate(); }));
+['iso', 'geo', 'smu'].forEach(id => $(id).addEventListener('change', () => { labels(); clearIV(); evaluate(); }));
 $('dev').addEventListener('change', () => { setDevSliders($('dev').value); labels(); evaluate(); });
 $('bIV').addEventListener('click', runIV); $('bEB').addEventListener('click', runEBIC); $('bAL').addEventListener('click', runAlpha); $('bHE').addEventListener('click', runHecht);
 $('bBatch').addEventListener('click', runBatch); $('bAge').addEventListener('click', runAge); $('bVal').addEventListener('click', runValidation);
@@ -490,7 +501,9 @@ try { S.lab = lab3d(); } catch (e) { console.error(e); const l = $('loading'); i
 if (S.lab) S.lab.focus('source');
 let frames = 0;
 (function loop() {
-  if (!S.busy) { const moved = stepMC(); frames++; if (moved && (frames % 4 === 0 || S.acc.N <= 1200)) evaluate(); else if (!moved && frames % 30 === 0) evaluate(); drawMC();
+  if (!S.busy) { const moved = stepMC(); frames++;
+    if (moved) { S.settled = null; if (frames % 4 === 0 || S.acc.N <= 1200) evaluate(); } else if (S.settled !== S.acc) { S.settled = S.acc; evaluate(); } // once per converged geometry; sliders re-evaluate themselves
+    drawMC();
     if (!moved && !S.validated) { S.validated = true; runValidation(); } }
   requestAnimationFrame(loop);
 })();

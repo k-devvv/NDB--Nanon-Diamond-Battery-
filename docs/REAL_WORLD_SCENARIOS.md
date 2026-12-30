@@ -14,8 +14,8 @@ The lab's **Field test** station runs the validated cell models against real, pu
 | Part | Datasheet figure used | Source |
 |---|---|---|
 | Micro Crystal RV-3028-C7 real-time clock | 45 nA at 3 V; runs from 1.1 to 5.5 V; −40 to +85 °C | [Micro Crystal](https://www.microcrystal.com/en/products/real-time-clock-rtc-modules/rv-3028-c7/) |
-| Semtech SX1276 LoRa transceiver | 0.2 µA sleep; ≈28 mA transmitting at +14 dBm; −40 to +85 °C | [Semtech](https://www.semtech.com/products/wireless-rf/lora-transceivers/SX1276), datasheet Rev. 7 |
-| TI BQ25570 harvester power manager | 488 nA quiescent (typical); 0.6 V cold start | [TI](https://www.ti.com/product/BQ25570) |
+| Semtech SX1276 LoRa transceiver | 0.2 µA sleep; ≈28 mA transmitting at +13 dBm; −40 to +85 °C | [Semtech](https://www.semtech.com/products/wireless-rf/lora-transceivers/SX1276), datasheet Rev. 7 |
+| TI BQ25570 harvester power manager | 488 nA quiescent (typical); cold start needs 0.6 V and 15 µW (typical) | [TI](https://www.ti.com/product/BQ25570) |
 | Cymbet EnerChip CBC050 thin-film battery (discontinued) | 50 µAh at 3.8 V; 2.5% + 1.5% per year self-discharge; 300 µA pulse limit; −20 to +70 °C | [Datasheet](https://docs.rs-online.com/b286/0900766b810d31ce.pdf) |
 | LoRa time on air | Semtech AN1200.13 formula: 41 ms at SF7, 1.16 s at SF12 (12-byte payload, 125 kHz) | Computed in `src/scenario.js` |
 
@@ -24,7 +24,7 @@ The lab's **Field test** station runs the validated cell models against real, pu
 | Scenario | Result | Why |
 |---|---|---|
 | **Real-time clock, powered directly** | **Works from ≈1.06 cm².** 1.5 cm² keeps it running for 50 years of Ni-63 decay | The cell's ≈1.5 V sits inside the clock's 1.1–5.5 V range, so no power chip is needed |
-| **Off-the-shelf harvester chip (BQ25570) + sleeping radio** | **Needs ≈57 cm² just to stay awake** | 488 nA quiescent plus 0.2 µA radio sleep is about 2 µW, roughly 30× what 1 cm² delivers |
+| **Off-the-shelf harvester chip (BQ25570) + sleeping radio** | **Needs ≈57 cm² just to stay awake** | 488 nA quiescent plus 0.2 µA radio sleep is about 2 µW, roughly 30× what 1 cm² delivers. Starting from empty is harder: 15 µW at 0.6 V is 25 µA, or ≈590 cm², so the storage must be charged beforehand |
 | **Power-gated LoRa sensor** | **Needs >5 cm² before it can send anything.** 10 cm² gives ≈3.7 messages a day; 25 cm² gives ≈15 | Standby (clock + gated path + battery self-discharge) is ≈196 nW; each message costs ≈4.5 mJ |
 | **Cold site, −40 °C** | Cell power **rises** to 75 nW/cm²; the thin-film battery is out of its rating | Diamond's voltage rises in the cold. Storage, not the cell, sets the low-temperature limit |
 | **Hot site, +85 °C** | Cell power falls to 55 nW/cm² (membrane) or 49 nW/cm² (p-n) | Higher dark current lowers voltage |

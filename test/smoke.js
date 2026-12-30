@@ -42,6 +42,8 @@ const PIM6 = { type: 'schottky', t2: 6, N2: 1e11, mue: 2000, muh: 1800, tau2: 30
   const g = A.gen([c.dev], 1e-9 / q / NIMS.area), r = DEV.iv(o, g);
   check('NIMS Voc at 15 keV, 1 nA (Shimaoka 4.26 V)', Math.abs(r.Voc - 4.26) < 0.12, r.Voc.toFixed(2) + ' V');
   check('NIMS fill factor at 15 keV (Shimaoka 0.848)', Math.abs(r.FF - 0.848) < 0.04, r.FF.toFixed(3));
+  const Th = SIM.halfPowerT(NIMS, g);
+  check('NIMS power halves near 145 K (known miss: measured below 100 K)', within(Th, 135, 155), Th.toFixed(0) + ' K');
   check('Voc never exceeds built-in voltage', r.Voc <= o.Vbi + 1e-9, `${r.Voc.toFixed(2)} ≤ ${o.Vbi.toFixed(2)} V`);
 }
 {
@@ -56,6 +58,9 @@ const PIM6 = { type: 'schottky', t2: 6, N2: 1e11, mue: 2000, muh: 1800, tau2: 30
   check('PIM 6 µm collects ≥97% at maximum power', r.cceOp >= 0.97, (r.cceOp * 100).toFixed(1) + '%');
   check('PIM 6 µm total efficiency 2–4%', within(eta, 0.02, 0.04), (eta * 100).toFixed(2) + '%');
   check('power below decay-power bound', r.Pm * 2 < act * SIM.ISO.ni63.mean * 1e3 * q, (r.Pm * 2e9).toFixed(1) + ' nW/cm²');
+  const eff = ts => { const c2 = SIM.isoCfg({ iso: 'ni63', ts, dev: PIM6, metal: [{ mat: 'platinum', t_um: 0.01 }], backing: 0, sandwich: true }), A2 = new SIM.Accum(c2); A2.step(4000); const a2 = SIM.activity('ni63', ts, 0.2), r2 = DEV.iv(DEV.setup(PIM6), A2.gen(c2.dev, a2, c2.mirror)); return [r2.Pm * 2 / (a2 * SIM.ISO.ni63.mean * 1e3 * q), r2.Pm * 2e9]; };
+  const [eT, pT] = eff(0.2);
+  check('0.2 µm source: more efficient than 2 µm, less power', eT > 2 * eta && pT < r.Pm * 2e9 / 2, `${(eT * 100).toFixed(1)}% but ${pT.toFixed(0)} nW/cm²`);
   let bad = 0;
   for (const T of [100, 300, 420]) for (const t2 of [2, 6, 20]) for (const N2 of [1e11, 1e15, 1e17]) {
     const x = DEV.iv(DEV.setup(Object.assign({}, PIM6, { T, t2, N2 })), g, { n: 60 });
@@ -73,8 +78,18 @@ console.log('Field scenarios');
   const cell = { P: 64.7e-9, Vm: 1.52, Im: 42.5e-9 };
   const e = SCN.evaluate(cell, { area: 10, years: 0, half: 100.1, T: 25, sf: 7, payload: 12 });
   check('1 cm² cannot run a BQ25570 (488 nA quiescent)', e.standard.areaNeeded > 20, e.standard.areaNeeded.toFixed(0) + ' cm² needed');
+  check('BQ25570 cold start needs hundreds of cm² (15 µW at 0.6 V)', !e.standard.coldStartOK && within(e.standard.coldAreaNeeded, 400, 800), e.standard.coldAreaNeeded.toFixed(0) + ' cm²');
   check('clock runs directly from ~1 cm²', e.clock.areaNeeded > 0.5 && e.clock.areaNeeded < 2, e.clock.areaNeeded.toFixed(2) + ' cm²');
   check('10 cm² power-gated node sends a few messages a day', e.gated.perDay > 1 && e.gated.perDay < 10, e.gated.perDay.toFixed(1) + '/day');
+}
+
+console.log('Page');
+{
+  const fs = require('fs'), rd = f => fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8');
+  const html = rd('index.html'), app = rd('app.js'), ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  const dup = ids.filter((x, i) => ids.indexOf(x) !== i), used = [...new Set([...app.matchAll(/\$\('([\w-]+)'\)/g)].map(m => m[1]))], missing = used.filter(x => !ids.includes(x));
+  check('every element id is unique', dup.length === 0, dup.join(', ') || `${ids.length} ids`);
+  check('every id the app looks up exists in the page', missing.length === 0, missing.join(', ') || `${used.length} lookups`);
 }
 
 console.log(`\n${passes} passed, ${fails} failed in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

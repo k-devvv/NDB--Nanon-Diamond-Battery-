@@ -5,8 +5,8 @@ abstract: "A validated real-time virtual laboratory for diamond betavoltaic (nuc
 type: software
 authors:
   - alias: k-devvv
-version: 2.1.0
-date-released: 2026-12-17
+version: 2.1.1
+date-released: 2026-12-30
 license: MIT
 repository-code: "https://github.com/k-devvv/NDB--Nanon-Diamond-Battery-"
 keywords:
